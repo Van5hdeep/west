@@ -1,0 +1,333 @@
+import type { Opportunity } from "@/data/opportunities";
+
+import { CRAWL_SOURCES } from "./sources";
+import {
+  type D1Database,
+  getBoundD1Database,
+  loadPersistedSnapshot,
+  savePersistedSnapshot,
+} from "./storage";
+import type {
+  CrawlSource,
+  CrawlerStats,
+  DiscoveredEvent,
+  IngestionSnapshot,
+  SourceStatus,
+} from "./types";
+
+const CACHE_TTL_MS = 30 * 60 * 1000;
+const FETCH_TIMEOUT_MS = 15_000;
+
+type IngestionRuntime = {
+  snapshot: IngestionSnapshot;
+  refreshInFlight?: Promise<IngestionSnapshot> | undefined;
+  lastRefreshAt: number;
+};
+
+function initialSnapshot(): IngestionSnapshot {
+  return {
+    opportunities: [],
+    sources: CRAWL_SOURCES.map((source) => ({
+      id: source.id,
+      name: source.name,
+      url: source.listingUrl,
+      logoUrl: source.logoUrl,
+      kind: source.kind,
+      active: false,
+      state: "idle",
+      lastChecked: null,
+      discovered: 0,
+    })),
+    stats: {
+      indexed: 0,
+      sourcesMonitored: CRAWL_SOURCES.length,
+      lastCrawl: null,
+      state: "idle",
+      persistence: "ephemeral",
+    },
+  };
+}
+
+const runtimeGlobal = globalThis as typeof globalThis & {
+  __westIngestionRuntime?: IngestionRuntime;
+};
+const runtime: IngestionRuntime =
+  runtimeGlobal.__westIngestionRuntime ??
+  (runtimeGlobal.__westIngestionRuntime = {
+    snapshot: initialSnapshot(),
+    lastRefreshAt: 0,
+  });
+
+function activeSourceSnapshot(snapshot: IngestionSnapshot): IngestionSnapshot {
+  const sourceIds = new Set(CRAWL_SOURCES.map((source) => source.id));
+  const sourceNames = new Set(CRAWL_SOURCES.map((source) => source.name));
+  const sources = snapshot.sources.filter((source) => sourceIds.has(source.id));
+  const opportunities = snapshot.opportunities.filter((opportunity) =>
+    sourceNames.has(opportunity.source),
+  );
+  const failed = sources.filter((source) => source.state === "failed").length;
+  const state =
+    sources.length === 0
+      ? "idle"
+      : failed === sources.length
+        ? "failed"
+        : failed > 0 || sources.some((source) => source.state === "degraded")
+          ? "degraded"
+          : sources.some((source) => source.state === "healthy")
+            ? "healthy"
+            : "idle";
+
+  return {
+    ...snapshot,
+    opportunities,
+    sources,
+    stats: {
+      ...snapshot.stats,
+      indexed: opportunities.length,
+      sourcesMonitored: sources.length,
+      state,
+    },
+  };
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
+function slug(value: string) {
+  const normalized = value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `${normalized.slice(0, 56) || "event"}-${(hash >>> 0).toString(36)}`;
+}
+
+function isAllowedUrl(url: string, source: CrawlSource) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return source.allowedHosts.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
+  } catch {
+    return false;
+  }
+}
+
+function errorDetails(error: unknown, seen = new Set<unknown>()): string {
+  if (!error || seen.has(error)) return "";
+  if (typeof error !== "object") return String(error);
+  seen.add(error);
+
+  const value = error as { message?: unknown; cause?: unknown; errors?: unknown };
+  return [
+    typeof value.message === "string" ? value.message : "",
+    errorDetails(value.cause, seen),
+    ...(Array.isArray(value.errors) ? value.errors.map((item) => errorDetails(item, seen)) : []),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function normalizeEvent(event: DiscoveredEvent, source: CrawlSource, checkedAt: Date): Opportunity {
+  const organizer = event.organizer ?? source.name;
+  const location = event.location ?? "Location not listed";
+  const eventDate = event.startDate;
+  return {
+    id: `${source.id}-${slug(event.sourceUrl)}`,
+    name: event.title,
+    organizer,
+    organizerInitials: initials(organizer),
+    description: event.description ?? "Details are available on the original event listing.",
+    about:
+      event.description ??
+      "WEST indexed this public listing. Visit the source for complete event details.",
+    category: event.category ?? "Hackathons",
+    eventType: event.eventType ?? "Hackathon",
+    technologies: event.technologies ?? [],
+    mode: event.mode ?? "Unspecified",
+    location,
+    city: event.city ?? location,
+    registrationDeadline: event.registrationDeadline,
+    startDate: eventDate,
+    endDate: event.endDate ?? eventDate,
+    eligibility: event.eligibility ?? [],
+    ...(event.prize ? { prize: event.prize } : {}),
+    benefits: event.benefits ?? [],
+    source: source.name,
+    sourceUrl: event.sourceUrl,
+    sourceLogo: source.logoUrl,
+    verifiedSource: isAllowedUrl(event.sourceUrl, source),
+    saves: 0,
+    match: 0,
+    indexedMinutesAgo: Math.max(0, Math.floor((Date.now() - checkedAt.getTime()) / 60_000)),
+    timeline: [],
+    sources: [
+      {
+        name: source.name,
+        url: event.sourceUrl,
+        logoUrl: source.logoUrl,
+        official: isAllowedUrl(event.sourceUrl, source),
+      },
+    ],
+    links: [{ label: "Open original event listing", url: event.sourceUrl }],
+  };
+}
+
+function isRegistrationOpen(event: DiscoveredEvent, checkedAt: Date) {
+  const today = checkedAt.toISOString().slice(0, 10);
+  return (
+    (!event.registrationDeadline || event.registrationDeadline >= today) &&
+    (!event.endDate || event.endDate >= today)
+  );
+}
+
+async function fetchSource(source: CrawlSource) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const response = await fetch(source.discoveryUrl ?? source.listingUrl, {
+      headers: {
+        accept: source.discoveryUrl ? "application/json" : "text/html,application/xhtml+xml",
+        "accept-language": "en-IN,en;q=0.9",
+        "user-agent": "WEST Event Crawler/1.0 (+https://west.dev)",
+      },
+      redirect: "follow",
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
+    const html = await response.text();
+    return source
+      .parse(html, response.url || source.listingUrl)
+      .filter(
+        (event) =>
+          (source.allowExternalEventUrls || isAllowedUrl(event.sourceUrl, source)) &&
+          isRegistrationOpen(event, new Date()),
+      );
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function sourceStatus(
+  source: CrawlSource,
+  checkedAt: Date,
+  discovered: number,
+  error?: unknown,
+): SourceStatus {
+  const rawMessage =
+    error instanceof Error ? error.message : error ? "Unknown source error" : undefined;
+  const blockedLocally = /\bEACCES\b|permission denied|network access/i.test(errorDetails(error));
+  const message = blockedLocally
+    ? "Local preview cannot make outbound requests. The deployed Cloudflare crawler can fetch this source."
+    : rawMessage;
+  const noRecordsMessage =
+    !message && discovered === 0 ? "No event records found on the listing page." : undefined;
+  const state = message
+    ? blockedLocally
+      ? "degraded"
+      : "failed"
+    : noRecordsMessage
+      ? "degraded"
+      : "healthy";
+  return {
+    id: source.id,
+    name: source.name,
+    url: source.listingUrl,
+    logoUrl: source.logoUrl,
+    kind: source.kind,
+    active: state === "healthy",
+    state,
+    lastChecked: checkedAt.toISOString(),
+    discovered,
+    ...(message || noRecordsMessage ? { error: message ?? noRecordsMessage } : {}),
+  };
+}
+
+function buildStats(
+  sources: SourceStatus[],
+  opportunities: Opportunity[],
+  checkedAt: Date,
+): CrawlerStats {
+  const failed = sources.filter((source) => source.state === "failed").length;
+  const degraded = sources.some((source) => source.state === "degraded");
+  return {
+    indexed: opportunities.length,
+    sourcesMonitored: sources.length,
+    lastCrawl: checkedAt.toISOString(),
+    state: failed === sources.length ? "failed" : failed > 0 || degraded ? "degraded" : "healthy",
+    persistence: "ephemeral",
+  };
+}
+
+type IngestionOptions = { database?: D1Database | undefined };
+
+async function resolveDatabase(database?: D1Database) {
+  return database ?? (await getBoundD1Database());
+}
+
+export async function refreshIngestion({ database }: IngestionOptions = {}) {
+  if (runtime.refreshInFlight) return runtime.refreshInFlight;
+  runtime.refreshInFlight = (async () => {
+    const resolvedDatabase = await resolveDatabase(database);
+    const checkedAt = new Date();
+    const results = await Promise.allSettled(CRAWL_SOURCES.map((source) => fetchSource(source)));
+    const sources = results.map((result, index) => {
+      const source = CRAWL_SOURCES[index]!;
+      return result.status === "fulfilled"
+        ? sourceStatus(source, checkedAt, result.value.length)
+        : sourceStatus(source, checkedAt, 0, result.reason);
+    });
+    const opportunities = results
+      .flatMap((result, index) => {
+        if (result.status !== "fulfilled") return [];
+        const source = CRAWL_SOURCES[index]!;
+        return result.value.map((event) => normalizeEvent(event, source, checkedAt));
+      })
+      .filter(
+        (event, index, all) =>
+          all.findIndex((candidate) => candidate.sourceUrl === event.sourceUrl) === index,
+      );
+
+    const stats = buildStats(sources, opportunities, checkedAt);
+    if (resolvedDatabase) stats.persistence = "persistent";
+    runtime.snapshot = activeSourceSnapshot({ opportunities, sources, stats });
+    if (resolvedDatabase) await savePersistedSnapshot(resolvedDatabase, runtime.snapshot);
+    runtime.lastRefreshAt = Date.now();
+    return runtime.snapshot;
+  })();
+
+  try {
+    return await runtime.refreshInFlight;
+  } finally {
+    runtime.refreshInFlight = undefined;
+  }
+}
+
+export async function getIngestionSnapshot({
+  refresh = false,
+  database,
+}: { refresh?: boolean; database?: D1Database | undefined } = {}) {
+  const resolvedDatabase = await resolveDatabase(database);
+  if (!refresh && resolvedDatabase && runtime.lastRefreshAt === 0) {
+    const persisted = await loadPersistedSnapshot(resolvedDatabase);
+    if (persisted) {
+      runtime.snapshot = activeSourceSnapshot(persisted);
+      runtime.lastRefreshAt = persisted.stats.lastCrawl
+        ? new Date(persisted.stats.lastCrawl).getTime()
+        : 0;
+    }
+  }
+  if (refresh || runtime.lastRefreshAt === 0 || Date.now() - runtime.lastRefreshAt > CACHE_TTL_MS) {
+    return refreshIngestion({ database: resolvedDatabase });
+  }
+  return activeSourceSnapshot(runtime.snapshot);
+}

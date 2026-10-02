@@ -1,0 +1,64 @@
+# Welcome to your Lovable project
+
+This project was built with [Lovable](https://lovable.dev).
+
+## Build with Lovable
+
+Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
+- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+
+```sh
+git clone <this-repository-url>
+cd <repository-name>
+npm i
+npm run dev
+```
+
+## Built with
+
+- TanStack Start
+- TypeScript
+- React
+- Tailwind CSS
+
+## Production event ingestion
+
+WEST indexes only configured public sources that currently return usable live discovery feeds: Unstop,
+Reskilll, and AngelHack. The intake pipeline rejects listings whose registration deadline or end date has
+passed; sources with explicit listing status are further restricted to open registration.
+
+Results are durable only when the app and the crawler are both bound to the same Cloudflare D1 database.
+The dedicated crawler Worker is intentionally separate from the Lovable/Nitro app output, so its Cloudflare
+Cron Trigger can run independently every six hours.
+
+1. Authenticate Wrangler with the Cloudflare account that will host the crawler, then create a database:
+
+   ```sh
+   npx wrangler d1 create west-events
+   ```
+
+2. Copy `wrangler.event-crawler.jsonc.example` to `wrangler.event-crawler.jsonc`, replace the database ID,
+   then apply the schema:
+
+   ```sh
+   npx wrangler d1 execute west-events --remote --file=migrations/0001_event_ingestion.sql
+   ```
+
+3. Deploy the crawler Worker:
+
+   ```sh
+   npx wrangler deploy --config wrangler.event-crawler.jsonc
+   ```
+
+4. Bind that same D1 database to the production WEST application as `EVENTS_DB`. The app automatically reads
+   the binding at request time; the crawler writes the event records and source health to it.
+
+Local Vite previews use a memory fallback when no D1 binding is present. In this sandbox, outbound source requests
+from the local app are blocked, so a failed local crawl is not evidence that a public source has no events.

@@ -1,0 +1,109 @@
+export const CATEGORIES = [
+  "Hackathons",
+  "Tech Events",
+  "Conferences",
+  "Coding Competitions",
+  "Open Source Programs",
+  "Workshops",
+  "Meetups",
+  "Challenges",
+] as const;
+
+export type Category = (typeof CATEGORIES)[number];
+
+export const CATEGORY_ICONS: Record<Category, string> = {
+  Hackathons: "flame",
+  "Tech Events": "calendar",
+  Conferences: "mic",
+  "Coding Competitions": "code",
+  "Open Source Programs": "globe",
+  Workshops: "wrench",
+  Meetups: "users",
+  Challenges: "trophy",
+};
+
+export type Mode = "Online" | "Offline" | "Hybrid" | "Unspecified";
+
+export type Opportunity = {
+  id: string;
+  name: string;
+  organizer: string;
+  organizerInitials: string;
+  description: string;
+  about: string;
+  category: Category;
+  eventType: string;
+  technologies: string[];
+  mode: Mode;
+  location: string;
+  city: string;
+  registrationDeadline?: string | undefined;
+  startDate?: string | undefined;
+  endDate?: string | undefined;
+  eligibility: string[];
+  prize?: string;
+  benefits: string[];
+  source: string;
+  sourceUrl: string;
+  sourceLogo?: string | undefined;
+  verifiedSource: boolean;
+  saves: number;
+  match: number;
+  trending?: boolean;
+  indexedMinutesAgo: number;
+  timeline: { label: string; date: string }[];
+  sources: { name: string; url: string; logoUrl?: string; official?: boolean }[];
+  links: { label: string; url: string }[];
+};
+
+export const SUGGESTION_CHIPS = [
+  "AI",
+  "Open Source",
+  "Web Development",
+  "Cloud",
+  "Cybersecurity",
+  "Blockchain",
+  "Robotics",
+  "Mobile",
+  "Data Science",
+];
+
+export const EXAMPLE_QUERIES = [
+  "AI hackathons in India",
+  "Open source programs for students",
+  "Developer events in Bengaluru",
+  "Online hackathons this month",
+];
+
+export const FILTER_OPTIONS = {
+  eventType: [
+    "Hackathon",
+    "Conference",
+    "Competition",
+    "Workshop",
+    "Open Source Program",
+    "Meetup",
+    "Tech Event",
+    "Challenge",
+  ],
+  technology: [
+    "AI",
+    "Machine Learning",
+    "Web Development",
+    "Blockchain",
+    "Cloud",
+    "Cybersecurity",
+    "Open Source",
+    "Data Science",
+    "Robotics",
+    "Mobile",
+  ],
+  eligibility: ["Students", "Professionals", "Everyone"],
+  registration: ["Open", "Closing Soon", "Upcoming", "Closed"],
+  mode: ["Online", "Offline", "Hybrid"],
+  date: ["This week", "This month", "Next 3 months", "Any time"],
+  rewards: ["Any", "Has prize pool", "Stipend / paid", "Swag & certificates"],
+};
+
+export const SORT_OPTIONS = ["Recommended", "Deadline Soon", "Newest", "Most Popular"] as const;
+export type SortOption = (typeof SORT_OPTIONS)[number];

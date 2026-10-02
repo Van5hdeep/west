@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "west-event-crawler",
+  "main": "workers/event-crawler.ts",
+  "workers_dev": true,
+  "compatibility_date": "2026-09-01",
+  "d1_databases": [
+    {
+      "binding": "EVENTS_DB",
+      "database_name": "west-events",
+      "database_id": "ee761b7b-f89c-410f-bee9-95b88c058a73"
+    }
+  ],
+  "triggers": {
+    "crons": ["17 */6 * * *"]
+  }
+}

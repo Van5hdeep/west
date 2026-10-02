@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "west",
+  "main": "./.output/server/index.mjs",
+  "workers_dev": true,
+  "compatibility_date": "2026-09-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "no_bundle": true,
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./.output/public"
+  },
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": ["**/*.mjs", "**/*.js"]
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "EVENTS_DB",
+      "database_name": "west-events",
+      "database_id": "ee761b7b-f89c-410f-bee9-95b88c058a73"
+    }
+  ]
+}
