@@ -1,6 +1,9 @@
 import type { Opportunity } from "@/data/opportunities";
 
-export type SourceId = "unstop" | "reskilll" | "angelhack";
+/** Stable, lowercase, hyphen-free identifier, e.g. "unstop" or "devpost". */
+export type SourceId = string;
+
+export type SourceRegion = "india" | "global";
 
 export type CrawlState = "idle" | "running" | "healthy" | "degraded" | "failed";
 
@@ -56,6 +59,9 @@ export type CrawlSource = {
   listingUrl: string;
   discoveryUrl?: string | undefined;
   kind: string;
+  region: SourceRegion;
+  /** Disabled sources stay in the registry but are never fetched. */
+  enabled?: boolean | undefined;
   allowedHosts: string[];
   logoUrl: string;
   /**

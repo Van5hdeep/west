@@ -62,3 +62,29 @@ Cron Trigger can run independently every six hours.
 
 Local Vite previews use a memory fallback when no D1 binding is present. In this sandbox, outbound source requests
 from the local app are blocked, so a failed local crawl is not evidence that a public source has no events.
+
+### Crawling from GitHub Actions
+
+`.github/workflows/crawl.yml` runs the crawler every three hours on GitHub Actions and writes to the same
+D1 database through Cloudflare's REST API. Add these repository secrets (Settings → Secrets and variables →
+Actions):
+
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN`: a token with **Account → D1 → Edit** permission
+- `D1_DATABASE_ID`: the `database_id` from `wrangler.app.jsonc`
+
+Locally:
+
+```sh
+npm test            # parser tests against saved responses in tests/fixtures
+npm run crawl:dry   # crawl without a database; prints per-source health and coverage
+```
+
+Coverage is measured against `tests/golden-set.json`, a hand-picked list of real open hackathons. Add events
+you expect WEST to find; entries are skipped automatically after their `closesOn` date.
+
+### Adding a source
+
+Add an entry to `SOURCE_DEFINITIONS` in `src/server/ingestion/sources.ts`. Reuse an adapter from
+`src/server/ingestion/adapters.ts` when the site fits one (for example `jsonld`), otherwise add a new adapter
+plus a saved response under `tests/fixtures` and a test.

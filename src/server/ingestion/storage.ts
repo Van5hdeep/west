@@ -13,6 +13,12 @@ export type D1Database = {
   batch: (statements: D1PreparedStatement[]) => Promise<unknown>;
 };
 
+/**
+ * Events a source has not returned for this long are retired even when that
+ * source is failing, so a broken parser cannot keep stale listings live.
+ */
+const STALE_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
+
 type StoredEvent = { payload_json: string };
 type StoredSource = { payload_json: string };
 
@@ -130,8 +136,14 @@ export async function savePersistedSnapshot(database: D1Database, snapshot: Inge
     );
   }
 
+  statements.push(
+    database
+      .prepare("UPDATE events SET is_active = 0 WHERE last_indexed_at < ?")
+      .bind(new Date(new Date(checkedAt).getTime() - STALE_AFTER_MS).toISOString()),
+  );
+
   for (const event of snapshot.opportunities) {
-    const sourceId = event.id.split("-", 1)[0] ?? event.source.toLowerCase();
+    const sourceId = event.sourceId ?? event.id.split("-", 1)[0]!;
     statements.push(
       database
         .prepare(

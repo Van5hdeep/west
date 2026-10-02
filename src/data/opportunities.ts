@@ -44,6 +44,8 @@ export type Opportunity = {
   prize?: string;
   benefits: string[];
   source: string;
+  /** Registry id of the crawl source; older persisted rows may lack it. */
+  sourceId?: string | undefined;
   sourceUrl: string;
   sourceLogo?: string | undefined;
   verifiedSource: boolean;

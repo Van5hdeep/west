@@ -60,10 +60,13 @@ const runtime: IngestionRuntime =
 
 function activeSourceSnapshot(snapshot: IngestionSnapshot): IngestionSnapshot {
   const sourceIds = new Set(CRAWL_SOURCES.map((source) => source.id));
-  const sourceNames = new Set(CRAWL_SOURCES.map((source) => source.name));
+  const today = new Date().toISOString().slice(0, 10);
   const sources = snapshot.sources.filter((source) => sourceIds.has(source.id));
-  const opportunities = snapshot.opportunities.filter((opportunity) =>
-    sourceNames.has(opportunity.source),
+  // Rows persisted before sourceId existed are matched through their id prefix.
+  const opportunities = snapshot.opportunities.filter(
+    (opportunity) =>
+      sourceIds.has(opportunity.sourceId ?? opportunity.id.split("-", 1)[0]!) &&
+      isRegistrationOpen(opportunity, today),
   );
   const failed = sources.filter((source) => source.state === "failed").length;
   const state =
@@ -163,6 +166,7 @@ function normalizeEvent(event: DiscoveredEvent, source: CrawlSource, checkedAt: 
     ...(event.prize ? { prize: event.prize } : {}),
     benefits: event.benefits ?? [],
     source: source.name,
+    sourceId: source.id,
     sourceUrl: event.sourceUrl,
     sourceLogo: source.logoUrl,
     verifiedSource: isAllowedUrl(event.sourceUrl, source),
@@ -182,8 +186,10 @@ function normalizeEvent(event: DiscoveredEvent, source: CrawlSource, checkedAt: 
   };
 }
 
-function isRegistrationOpen(event: DiscoveredEvent, checkedAt: Date) {
-  const today = checkedAt.toISOString().slice(0, 10);
+function isRegistrationOpen(
+  event: Pick<DiscoveredEvent, "registrationDeadline" | "endDate">,
+  today: string,
+) {
   return (
     (!event.registrationDeadline || event.registrationDeadline >= today) &&
     (!event.endDate || event.endDate >= today)
@@ -210,7 +216,7 @@ async function fetchSource(source: CrawlSource) {
       .filter(
         (event) =>
           (source.allowExternalEventUrls || isAllowedUrl(event.sourceUrl, source)) &&
-          isRegistrationOpen(event, new Date()),
+          isRegistrationOpen(event, new Date().toISOString().slice(0, 10)),
       );
   } finally {
     clearTimeout(timeout);
