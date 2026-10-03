@@ -84,4 +84,11 @@ export type CrawlSource = {
    */
   allowExternalEventUrls?: boolean | undefined;
   parse: (html: string, listingUrl: string) => DiscoveredEvent[];
+  /** Replaces fetch-and-parse for sources that gather events themselves. */
+  collect?: (() => Promise<DiscoveredEvent[]>) | undefined;
+  /**
+   * Too many requests for a free Worker invocation; only the Node crawler
+   * (GitHub Actions) runs these.
+   */
+  nodeOnly?: boolean | undefined;
 };

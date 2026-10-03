@@ -227,8 +227,8 @@ async function fetchPage(source: CrawlSource, page: number) {
 
 async function fetchSource(source: CrawlSource) {
   const today = new Date().toISOString().slice(0, 10);
-  const events: DiscoveredEvent[] = [];
-  const pages = source.discovery?.pages ?? 1;
+  const events: DiscoveredEvent[] = source.collect ? await source.collect() : [];
+  const pages = source.collect ? 0 : (source.discovery?.pages ?? 1);
   for (let page = 1; page <= pages; page += 1) {
     // A later page failing keeps what earlier pages returned.
     const batch = await fetchPage(source, page).catch((error: unknown) => {
@@ -296,20 +296,25 @@ function buildStats(
   };
 }
 
-type IngestionOptions = { database?: D1Database | undefined };
+type IngestionOptions = {
+  database?: D1Database | undefined;
+  /** Also run Node-only sources (set by the GitHub Actions crawler). */
+  includeNodeOnly?: boolean | undefined;
+};
 
 async function resolveDatabase(database?: D1Database) {
   return database ?? (await getBoundD1Database());
 }
 
-export async function refreshIngestion({ database }: IngestionOptions = {}) {
+export async function refreshIngestion({ database, includeNodeOnly }: IngestionOptions = {}) {
   if (runtime.refreshInFlight) return runtime.refreshInFlight;
   runtime.refreshInFlight = (async () => {
     const resolvedDatabase = await resolveDatabase(database);
     const checkedAt = new Date();
-    const results = await Promise.allSettled(CRAWL_SOURCES.map((source) => fetchSource(source)));
+    const crawled = CRAWL_SOURCES.filter((source) => includeNodeOnly || !source.nodeOnly);
+    const results = await Promise.allSettled(crawled.map((source) => fetchSource(source)));
     const sources = results.map((result, index) => {
-      const source = CRAWL_SOURCES[index]!;
+      const source = crawled[index]!;
       return result.status === "fulfilled"
         ? sourceStatus(source, checkedAt, result.value.length)
         : sourceStatus(source, checkedAt, 0, result.reason);
@@ -317,7 +322,7 @@ export async function refreshIngestion({ database }: IngestionOptions = {}) {
     const opportunities = results
       .flatMap((result, index) => {
         if (result.status !== "fulfilled") return [];
-        const source = CRAWL_SOURCES[index]!;
+        const source = crawled[index]!;
         return result.value.map((event) => normalizeEvent(event, source, checkedAt));
       })
       .filter(
@@ -328,7 +333,13 @@ export async function refreshIngestion({ database }: IngestionOptions = {}) {
     const stats = buildStats(sources, opportunities, checkedAt);
     if (resolvedDatabase) stats.persistence = "persistent";
     runtime.snapshot = activeSourceSnapshot({ opportunities, sources, stats });
-    if (resolvedDatabase) await savePersistedSnapshot(resolvedDatabase, runtime.snapshot);
+    if (resolvedDatabase) {
+      await savePersistedSnapshot(resolvedDatabase, runtime.snapshot);
+      // Re-read so events from sources this runtime skipped (Node-only ones)
+      // stay visible.
+      const persisted = await loadPersistedSnapshot(resolvedDatabase);
+      if (persisted) runtime.snapshot = activeSourceSnapshot(persisted);
+    }
     runtime.lastRefreshAt = Date.now();
     return runtime.snapshot;
   })();

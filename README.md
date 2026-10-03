@@ -88,3 +88,24 @@ you expect WEST to find; entries are skipped automatically after their `closesOn
 Add an entry to `SOURCE_DEFINITIONS` in `src/server/ingestion/sources.ts`. Reuse an adapter from
 `src/server/ingestion/adapters.ts` when the site fits one (for example `jsonld`), otherwise add a new adapter
 plus a saved response under `tests/fixtures` and a test.
+
+### Web discovery (company sites, news, Hacker News)
+
+The GitHub Actions crawler also runs `src/server/ingestion/discovery`, which finds hackathons that are not on
+the dedicated platforms:
+
+- **Watchlist** (`discovery/watchlist.ts`): company event pages scanned for hackathon links, plus a news query
+  per company. Pages on a watched company's domain show as official listings.
+- **News**: Bing News RSS (past month) for general and per-company queries. Articles are followed one hop to
+  the event page they link.
+- **Hacker News**: recent stories mentioning hackathons.
+
+Each page is classified as an open event, a closed event, a news article or irrelevant. Open events with dates
+and a registration call to action (or schema.org event data) are published. Uncertain ones and news that
+announces registration without a findable event page are listed under "Needs review" and "News leads" in the
+crawl summary. To act on them, edit `discovery/curated.ts`:
+
+- `APPROVED_URLS`: always publish this page while its dates are open
+- `BLOCKED_DOMAINS`: never consider this site
+
+Set `WEST_DEBUG=1` when running `npm run crawl:dry` to log how every page was classified.

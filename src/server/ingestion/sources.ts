@@ -1,4 +1,6 @@
 import { ADAPTERS, type AdapterKey } from "./adapters";
+import { discoverEvents } from "./discovery";
+import { WATCHED_COMPANIES } from "./discovery/watchlist";
 import type { CrawlSource, DiscoveryRequest, SourceRegion } from "./types";
 
 /**
@@ -135,8 +137,26 @@ export function resolveSources(definitions: SourceDefinition[]): CrawlSource[] {
   });
 }
 
+/**
+ * Company event pages, news coverage and Hacker News, followed to the event
+ * page. Events on watched company domains count as official listings.
+ */
+const WEB_DISCOVERY: CrawlSource = {
+  id: "discovery",
+  name: "Web discovery",
+  listingUrl: "https://www.bing.com/news/search?q=hackathon",
+  kind: "Company event pages, news and Hacker News",
+  region: "global",
+  allowedHosts: WATCHED_COMPANIES.flatMap((company) => company.domains),
+  allowExternalEventUrls: true,
+  logoUrl: "https://www.google.com/s2/favicons?domain=west.dev&sz=64",
+  parse: () => [],
+  collect: () => discoverEvents(),
+  nodeOnly: true,
+};
+
 /** Every registered source, including disabled ones. */
-export const ALL_SOURCES = resolveSources(SOURCE_DEFINITIONS);
+export const ALL_SOURCES = [...resolveSources(SOURCE_DEFINITIONS), WEB_DISCOVERY];
 
 /** Sources the crawler fetches. */
 export const CRAWL_SOURCES = ALL_SOURCES.filter((source) => source.enabled !== false);

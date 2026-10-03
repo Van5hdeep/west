@@ -9,6 +9,7 @@
  */
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 
+import { lastDiscoveryReport } from "../src/server/ingestion/discovery";
 import { refreshIngestion } from "../src/server/ingestion/service";
 import { measureCoverage, type GoldenEvent } from "./coverage";
 import { createD1HttpDatabase } from "./d1-http";
@@ -33,7 +34,10 @@ const golden = JSON.parse(
 ) as GoldenEvent[];
 
 const started = Date.now();
-const snapshot = await refreshIngestion({ database: dryRun ? undefined : databaseFromEnv() });
+const snapshot = await refreshIngestion({
+  database: dryRun ? undefined : databaseFromEnv(),
+  includeNodeOnly: true,
+});
 const coverage = measureCoverage(golden, snapshot.opportunities);
 
 const lines = [
@@ -59,6 +63,37 @@ const lines = [
       ]
     : []),
 ];
+
+const discovery = lastDiscoveryReport;
+if (discovery) {
+  lines.push(
+    "",
+    "### Web discovery",
+    "",
+    `${discovery.candidates} candidate links · ${discovery.fetched} pages read · ${discovery.published} published`,
+  );
+  if (discovery.review.length) {
+    lines.push(
+      "",
+      "Needs review (add to APPROVED_URLS or BLOCKED_DOMAINS in src/server/ingestion/discovery/curated.ts):",
+      "",
+      ...discovery.review.map(
+        (item) => `- [${item.title}](${item.url}) · ${item.reasons.join(", ")} · via ${item.via}`,
+      ),
+    );
+  }
+  if (discovery.leads.length) {
+    lines.push(
+      "",
+      "News leads (registration announced, official page not found yet):",
+      "",
+      ...discovery.leads.map(
+        (item) => `- [${item.title}](${item.url}) · ${item.reasons.join(", ")}`,
+      ),
+    );
+  }
+  if (discovery.errors.length) lines.push("", `Feed errors: ${discovery.errors.join("; ")}`);
+}
 const report = lines.join("\n");
 console.log(report);
 
@@ -66,7 +101,11 @@ if (process.env["GITHUB_STEP_SUMMARY"])
   appendFileSync(process.env["GITHUB_STEP_SUMMARY"], `${report}\n`);
 writeFileSync(
   "crawl-report.json",
-  JSON.stringify({ stats: snapshot.stats, sources: snapshot.sources, coverage }, null, 2),
+  JSON.stringify(
+    { stats: snapshot.stats, sources: snapshot.sources, coverage, discovery },
+    null,
+    2,
+  ),
 );
 
 if (snapshot.stats.state === "failed") process.exitCode = 1;
