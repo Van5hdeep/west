@@ -1,4 +1,10 @@
-import { extractEventLinks, extractJsonLdEvents, textFromHtml, uniqueEvents } from "./html";
+import {
+  extractEventLinks,
+  extractItemListLinks,
+  extractJsonLdEvents,
+  textFromHtml,
+  uniqueEvents,
+} from "./html";
 import type { DiscoveredEvent } from "./types";
 
 type UnstopOpportunity = {
@@ -151,6 +157,233 @@ function parseAngelHackEvents(html: string, listingUrl: string): DiscoveredEvent
   });
 }
 
+type DevpostHackathon = {
+  title?: unknown;
+  url?: unknown;
+  displayed_location?: { icon?: unknown; location?: unknown } | undefined;
+  open_state?: unknown;
+  submission_period_dates?: unknown;
+  themes?: { name?: unknown }[] | undefined;
+  prize_amount?: unknown;
+  organization_name?: unknown;
+  invite_only?: unknown;
+};
+
+/**
+ * Devpost formats periods as "Aug 31 - Oct 23, 2026", "Oct 01 - 10, 2026" or
+ * "Jul 16, 2026 - Jan 15, 2027".
+ */
+export function parseDevpostPeriod(value: string) {
+  const match =
+    /^([a-z]{3})\s+(\d{1,2})(?:,\s*(\d{4}))?\s*-\s*(?:([a-z]{3})\s+)?(\d{1,2}),\s*(\d{4})$/i.exec(
+      value.trim(),
+    );
+  if (!match) return {};
+  const [, startMonth, startDay, startYear, endMonth, endDay, endYear] = match;
+  const toIso = (month: string, day: string, year: string) => {
+    const index = monthIndex[month.toLowerCase()];
+    return index === undefined
+      ? undefined
+      : new Date(Date.UTC(Number(year), index, Number(day))).toISOString().slice(0, 10);
+  };
+  return {
+    startDate: toIso(startMonth!, startDay!, startYear ?? endYear!),
+    endDate: toIso(endMonth ?? startMonth!, endDay!, endYear!),
+  };
+}
+
+function parseDevpostEvents(body: string): DiscoveredEvent[] {
+  try {
+    const payload = JSON.parse(body) as { hackathons?: DevpostHackathon[] };
+    return (payload.hackathons ?? []).flatMap((item) => {
+      const title = string(item.title);
+      const sourceUrl = string(item.url);
+      if (!title || !sourceUrl || item.invite_only === true || item.open_state === "ended") {
+        return [];
+      }
+      const period = parseDevpostPeriod(string(item.submission_period_dates) ?? "");
+      const location = string(item.displayed_location?.location);
+      const online = item.displayed_location?.icon === "globe";
+      const prize = textFromHtml((string(item.prize_amount) ?? "").replace(/<[^>]+>/g, ""));
+      return [
+        {
+          title,
+          sourceUrl,
+          organizer: string(item.organization_name),
+          ...period,
+          // Devpost's period ends at the submission deadline.
+          registrationDeadline: period.endDate,
+          location: online ? "Online" : location,
+          city: online ? undefined : location,
+          mode: online ? "Online" : "Offline",
+          technologies: names(item.themes),
+          prize: /[1-9]/.test(prize) ? `Prize pool: ${prize}` : undefined,
+        } satisfies DiscoveredEvent,
+      ];
+    });
+  } catch {
+    return [];
+  }
+}
+
+type DevfolioHackathon = {
+  name?: unknown;
+  slug?: unknown;
+  desc?: unknown;
+  tagline?: unknown;
+  starts_at?: unknown;
+  ends_at?: unknown;
+  is_online?: unknown;
+  city?: unknown;
+  location?: unknown;
+  private?: unknown;
+  themes?: { name?: unknown }[] | undefined;
+  hackathon_setting?: { reg_ends_at?: unknown } | undefined;
+};
+
+function parseDevfolioEvents(body: string): DiscoveredEvent[] {
+  try {
+    const payload = JSON.parse(body) as { hits?: { hits?: { _source?: DevfolioHackathon }[] } };
+    return (payload.hits?.hits ?? []).flatMap(({ _source: item }) => {
+      const title = string(item?.name);
+      const slug = string(item?.slug);
+      if (!item || !title || !slug || item.private === true) return [];
+      const online = item.is_online === true;
+      const summary = string(item.tagline) ?? string(item.desc);
+      return [
+        {
+          title,
+          sourceUrl: `https://${slug}.devfolio.co/`,
+          description: summary ? textFromHtml(summary).slice(0, 420) : undefined,
+          startDate: isoDate(item.starts_at),
+          endDate: isoDate(item.ends_at),
+          registrationDeadline: isoDate(item.hackathon_setting?.reg_ends_at),
+          location: online ? "Online" : string(item.location),
+          city: online ? undefined : string(item.city),
+          mode: online ? "Online" : "Offline",
+          technologies: names(item.themes),
+        } satisfies DiscoveredEvent,
+      ];
+    });
+  } catch {
+    return [];
+  }
+}
+
+type HackerEarthChallenge = {
+  title?: unknown;
+  description?: unknown;
+  url?: unknown;
+  status?: unknown;
+  start_utc_tz?: unknown;
+  end_utc_tz?: unknown;
+};
+
+function parseHackerEarthEvents(body: string): DiscoveredEvent[] {
+  try {
+    const payload = JSON.parse(body) as { response?: HackerEarthChallenge[] };
+    return (payload.response ?? []).flatMap((item) => {
+      const title = string(item.title);
+      const sourceUrl = string(item.url);
+      // The feed mixes hiring and coding challenges; keep hackathons only.
+      if (!title || !sourceUrl || !sourceUrl.includes("/challenges/hackathon/")) return [];
+      const endDate = isoDate(string(item.end_utc_tz)?.replace(" ", "T"));
+      return [
+        {
+          title,
+          sourceUrl,
+          description: string(item.description),
+          organizer: "HackerEarth",
+          startDate: isoDate(string(item.start_utc_tz)?.replace(" ", "T")),
+          endDate,
+          registrationDeadline: endDate,
+          mode: "Online",
+          location: "Online",
+        } satisfies DiscoveredEvent,
+      ];
+    });
+  } catch {
+    return [];
+  }
+}
+
+type MlhEvent = {
+  slug?: unknown;
+  name?: unknown;
+  status?: unknown;
+  startsAt?: unknown;
+  endsAt?: unknown;
+  url?: unknown;
+  location?: unknown;
+  formatType?: unknown;
+  websiteUrl?: unknown;
+  venueAddress?: { city?: unknown } | undefined;
+};
+
+/** MLH renders an Inertia app; its season data is embedded as page props. */
+function parseMlhEvents(html: string, listingUrl: string): DiscoveredEvent[] {
+  const match = /<script[^>]*data-page="app"[^>]*>([\s\S]*?)<\/script>/.exec(html);
+  if (!match) return [];
+  try {
+    const page = JSON.parse(match[1]!) as { props?: { upcomingEvents?: MlhEvent[] } };
+    return (page.props?.upcomingEvents ?? []).flatMap((item) => {
+      const title = string(item.name);
+      const slug = string(item.slug);
+      if (!title || !slug) return [];
+      const format = string(item.formatType) ?? "";
+      const online = format === "digital" || format === "online";
+      const location = string(item.location);
+      return [
+        {
+          title,
+          // MLH has no bare /events/<slug> page; its data points at the event's prizes page.
+          sourceUrl: new URL(string(item.url) ?? `/events/${slug}/prizes`, listingUrl).toString(),
+          organizer: "Major League Hacking",
+          startDate: isoDate(item.startsAt),
+          endDate: isoDate(item.endsAt),
+          location: online ? "Online" : location,
+          city: online ? undefined : string(item.venueAddress?.city),
+          mode: online ? "Online" : format.startsWith("hybrid") ? "Hybrid" : "Offline",
+        } satisfies DiscoveredEvent,
+      ];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function lablabField(segment: string, field: string) {
+  return new RegExp(`"${field}":("([^"]*)"|true|false|null)`).exec(segment)?.slice(1, 3);
+}
+
+/**
+ * lablab.ai lists events in JSON-LD without dates; the dates live in the
+ * Next.js payload next to each event's slug.
+ */
+function parseLablabEvents(html: string, listingUrl: string): DiscoveredEvent[] {
+  const payload = html.replace(/\\"/g, '"');
+  return extractItemListLinks(html, listingUrl).flatMap((event) => {
+    const slug = new URL(event.sourceUrl).pathname.split("/").filter(Boolean).at(-1);
+    if (!slug) return [];
+    const slugIndex = payload.indexOf(`"slug":"${slug}"`);
+    if (slugIndex < 0) return [];
+    const start = payload.lastIndexOf('{"id":"', slugIndex);
+    const segment = payload.slice(Math.max(0, start), slugIndex + 2000);
+    if (lablabField(segment, "signupActive")?.[0] === "false") return [];
+    const eventType = lablabField(segment, "eventType")?.[1];
+    return [
+      {
+        ...event,
+        startDate: isoDate(lablabField(segment, "startAt")?.[1]),
+        endDate: isoDate(lablabField(segment, "endAt")?.[1]),
+        mode: eventType === "HYBRID" ? "Hybrid" : eventType === "ONSITE" ? "Offline" : "Online",
+        location: eventType === "ONSITE" || eventType === "HYBRID" ? undefined : "Online",
+        technologies: ["AI"],
+      } satisfies DiscoveredEvent,
+    ];
+  });
+}
+
 export type SourceAdapter = (body: string, listingUrl: string) => DiscoveredEvent[];
 
 /**
@@ -165,6 +398,11 @@ export const ADAPTERS = {
       ...extractEventLinks(html, listingUrl, ["reskilll.com"]),
     ]).filter(hasOpenRegistration),
   "angelhack-html": (html, listingUrl) => uniqueEvents(parseAngelHackEvents(html, listingUrl)),
+  "devpost-api": (body) => parseDevpostEvents(body),
+  "devfolio-api": (body) => parseDevfolioEvents(body),
+  "hackerearth-api": (body) => parseHackerEarthEvents(body),
+  "mlh-html": (html, listingUrl) => parseMlhEvents(html, listingUrl),
+  "lablab-html": (html, listingUrl) => parseLablabEvents(html, listingUrl),
   /** Generic: schema.org Event data embedded in a listing page. */
   jsonld: (html, listingUrl) => extractJsonLdEvents(html, listingUrl),
 } satisfies Record<string, SourceAdapter>;

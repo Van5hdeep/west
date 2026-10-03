@@ -1,5 +1,5 @@
 import { ADAPTERS, type AdapterKey } from "./adapters";
-import type { CrawlSource, SourceRegion } from "./types";
+import type { CrawlSource, DiscoveryRequest, SourceRegion } from "./types";
 
 /**
  * A crawl source described as plain data. Adding a site that fits an existing
@@ -11,7 +11,7 @@ export type SourceDefinition = {
   name: string;
   listingUrl: string;
   /** JSON endpoint fetched instead of the listing page when present. */
-  discoveryUrl?: string;
+  discovery?: DiscoveryRequest;
   kind: string;
   region: SourceRegion;
   adapter: AdapterKey;
@@ -25,12 +25,30 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
     id: "unstop",
     name: "Unstop",
     listingUrl: "https://unstop.com/hackathons",
-    discoveryUrl:
-      "https://unstop.com/api/public/opportunity/search-result?opportunity=hackathons&page=1&per_page=50&oppstatus=open",
+    discovery: {
+      url: "https://unstop.com/api/public/opportunity/search-result?opportunity=hackathons&page={page}&per_page=50&oppstatus=open",
+      pages: 4,
+    },
     kind: "Hackathon platform",
     region: "india",
     adapter: "unstop-api",
     allowedHosts: ["unstop.com"],
+  },
+  {
+    id: "devfolio",
+    name: "Devfolio",
+    listingUrl: "https://devfolio.co/hackathons",
+    discovery: {
+      url: "https://api.devfolio.co/api/search/hackathons",
+      method: "POST",
+      body: '{"type":"application_open","from":{offset},"size":50}',
+      pageSize: 50,
+      pages: 4,
+    },
+    kind: "India's largest hackathon platform",
+    region: "india",
+    adapter: "devfolio-api",
+    allowedHosts: ["devfolio.co"],
   },
   {
     id: "reskilll",
@@ -40,6 +58,47 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
     region: "india",
     adapter: "reskilll-html",
     allowedHosts: ["reskilll.com"],
+  },
+  {
+    id: "devpost",
+    name: "Devpost",
+    listingUrl: "https://devpost.com/hackathons",
+    discovery: {
+      url: "https://devpost.com/api/hackathons?status[]=upcoming&status[]=open&order_by=deadline&page={page}&per_page=40",
+      pages: 10,
+    },
+    kind: "Global hackathon platform, used by many companies",
+    region: "global",
+    adapter: "devpost-api",
+    allowedHosts: ["devpost.com"],
+  },
+  {
+    id: "hackerearth",
+    name: "HackerEarth",
+    listingUrl: "https://www.hackerearth.com/challenges/hackathon/",
+    discovery: { url: "https://www.hackerearth.com/chrome-extension/events/" },
+    kind: "Hackathon and coding challenge platform",
+    region: "india",
+    adapter: "hackerearth-api",
+    allowedHosts: ["hackerearth.com"],
+  },
+  {
+    id: "mlh",
+    name: "MLH",
+    listingUrl: "https://www.mlh.com/seasons/2027/events",
+    kind: "Official student hackathon league",
+    region: "global",
+    adapter: "mlh-html",
+    allowedHosts: ["mlh.com", "mlh.io"],
+  },
+  {
+    id: "lablab",
+    name: "lablab.ai",
+    listingUrl: "https://lablab.ai/ai-hackathons",
+    kind: "AI hackathons, often company-sponsored",
+    region: "global",
+    adapter: "lablab-html",
+    allowedHosts: ["lablab.ai"],
   },
   {
     id: "angelhack",

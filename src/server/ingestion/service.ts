@@ -1,5 +1,6 @@
 import type { Opportunity } from "@/data/opportunities";
 
+import { uniqueEvents } from "./html";
 import { CRAWL_SOURCES } from "./sources";
 import {
   type D1Database,
@@ -196,31 +197,52 @@ function isRegistrationOpen(
   );
 }
 
-async function fetchSource(source: CrawlSource) {
+async function fetchPage(source: CrawlSource, page: number) {
+  const discovery = source.discovery;
+  const fill = (template: string) =>
+    template
+      .replaceAll("{page}", String(page))
+      .replaceAll("{offset}", String((page - 1) * (discovery?.pageSize ?? 0)));
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const response = await fetch(source.discoveryUrl ?? source.listingUrl, {
+    const response = await fetch(discovery ? fill(discovery.url) : source.listingUrl, {
+      method: discovery?.method ?? "GET",
       headers: {
-        accept: source.discoveryUrl ? "application/json" : "text/html,application/xhtml+xml",
+        accept: discovery ? "application/json" : "text/html,application/xhtml+xml",
         "accept-language": "en-IN,en;q=0.9",
         "user-agent": "WEST Event Crawler/1.0 (+https://west.dev)",
+        ...(discovery?.body ? { "content-type": "application/json" } : {}),
       },
+      ...(discovery?.body ? { body: fill(discovery.body) } : {}),
       redirect: "follow",
       signal: controller.signal,
     });
     if (!response.ok) throw new Error(`Source returned HTTP ${response.status}`);
-    const html = await response.text();
-    return source
-      .parse(html, response.url || source.listingUrl)
-      .filter(
-        (event) =>
-          (source.allowExternalEventUrls || isAllowedUrl(event.sourceUrl, source)) &&
-          isRegistrationOpen(event, new Date().toISOString().slice(0, 10)),
-      );
+    return source.parse(await response.text(), response.url || source.listingUrl);
   } finally {
     clearTimeout(timeout);
   }
+}
+
+async function fetchSource(source: CrawlSource) {
+  const today = new Date().toISOString().slice(0, 10);
+  const events: DiscoveredEvent[] = [];
+  const pages = source.discovery?.pages ?? 1;
+  for (let page = 1; page <= pages; page += 1) {
+    // A later page failing keeps what earlier pages returned.
+    const batch = await fetchPage(source, page).catch((error: unknown) => {
+      if (page === 1) throw error;
+      return [];
+    });
+    if (batch.length === 0) break;
+    events.push(...batch);
+  }
+  return uniqueEvents(events).filter(
+    (event) =>
+      (source.allowExternalEventUrls || isAllowedUrl(event.sourceUrl, source)) &&
+      isRegistrationOpen(event, today),
+  );
 }
 
 function sourceStatus(

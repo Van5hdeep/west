@@ -53,11 +53,24 @@ export type DiscoveredEvent = {
   eventType?: string | undefined;
 };
 
+/**
+ * A JSON endpoint fetched instead of the listing page. `{page}` (1-based) and
+ * `{offset}` placeholders in `url` and `body` are filled for each page.
+ */
+export type DiscoveryRequest = {
+  url: string;
+  method?: "GET" | "POST" | undefined;
+  body?: string | undefined;
+  /** Upper bound on pages fetched; paging stops early on an empty page. */
+  pages?: number | undefined;
+  pageSize?: number | undefined;
+};
+
 export type CrawlSource = {
   id: SourceId;
   name: string;
   listingUrl: string;
-  discoveryUrl?: string | undefined;
+  discovery?: DiscoveryRequest | undefined;
   kind: string;
   region: SourceRegion;
   /** Disabled sources stay in the registry but are never fetched. */

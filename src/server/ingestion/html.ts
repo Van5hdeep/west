@@ -151,3 +151,21 @@ export function uniqueEvents(events: DiscoveredEvent[]) {
     return true;
   });
 }
+
+/** Name and URL pairs from schema.org ItemList blocks (no dates). */
+export function extractItemListLinks(html: string, baseUrl: string): DiscoveredEvent[] {
+  const events: DiscoveredEvent[] = [];
+  for (const match of html.matchAll(jsonLdScript)) {
+    try {
+      walkJson(JSON.parse(match[1]?.trim() ?? "null") as unknown, (item) => {
+        if (item["@type"] !== "ListItem") return;
+        const title = stringValue(item["name"]);
+        const sourceUrl = eventUrl(item["url"], baseUrl);
+        if (title && sourceUrl) events.push({ title, sourceUrl });
+      });
+    } catch {
+      // Skip malformed blocks.
+    }
+  }
+  return uniqueEvents(events);
+}

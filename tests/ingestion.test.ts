@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import type { Opportunity } from "../src/data/opportunities";
-import { ADAPTERS } from "../src/server/ingestion/adapters";
+import { ADAPTERS, parseDevpostPeriod } from "../src/server/ingestion/adapters";
 import { extractJsonLdEvents } from "../src/server/ingestion/html";
 import { resolveSources, SOURCE_DEFINITIONS } from "../src/server/ingestion/sources";
 import { measureCoverage, normalizeUrl } from "../scripts/coverage";
@@ -43,6 +43,84 @@ describe("unstop adapter", () => {
 
   it("returns nothing for malformed input", () => {
     assert.deepEqual(ADAPTERS["unstop-api"]("not json", "https://unstop.com/"), []);
+  });
+});
+
+describe("devpost adapter", () => {
+  it("parses the three period formats", () => {
+    assert.deepEqual(parseDevpostPeriod("Aug 31 - Oct 23, 2026"), {
+      startDate: "2026-08-31",
+      endDate: "2026-10-23",
+    });
+    assert.deepEqual(parseDevpostPeriod("Oct 01 - 10, 2026"), {
+      startDate: "2026-10-01",
+      endDate: "2026-10-10",
+    });
+    assert.deepEqual(parseDevpostPeriod("Jul 16, 2026 - Jan 15, 2027"), {
+      startDate: "2026-07-16",
+      endDate: "2027-01-15",
+    });
+    assert.deepEqual(parseDevpostPeriod("Rolling"), {});
+  });
+
+  it("parses listings with organizer, dates and prize", () => {
+    const events = ADAPTERS["devpost-api"](fixture("devpost.json"), "https://devpost.com/");
+    assert.ok(events.length > 30);
+    for (const event of events) {
+      assert.match(event.sourceUrl, /devpost\.com/);
+      assert.match(event.endDate ?? "", isoDate);
+      assert.ok(event.mode === "Online" || event.mode === "Offline");
+    }
+    const amazon = events.find((event) => event.organizer === "Amazon");
+    assert.equal(amazon?.prize, "Prize pool: $138,000");
+  });
+});
+
+describe("devfolio adapter", () => {
+  it("builds subdomain URLs and keeps the registration deadline", () => {
+    const events = ADAPTERS["devfolio-api"](fixture("devfolio.json"), "https://devfolio.co/");
+    assert.ok(events.length > 10);
+    for (const event of events) {
+      assert.match(event.sourceUrl, /^https:\/\/[a-z0-9-]+\.devfolio\.co\/$/);
+      assert.match(event.registrationDeadline ?? "", isoDate);
+    }
+  });
+});
+
+describe("hackerearth adapter", () => {
+  it("keeps hackathons and drops other challenge types", () => {
+    const events = ADAPTERS["hackerearth-api"](fixture("hackerearth.json"), "");
+    assert.ok(events.length > 0);
+    for (const event of events) assert.match(event.sourceUrl, /\/challenges\/hackathon\//);
+  });
+});
+
+describe("mlh adapter", () => {
+  it("reads upcoming events from the embedded page data", () => {
+    const events = ADAPTERS["mlh-html"](
+      fixture("mlh.html"),
+      "https://www.mlh.com/seasons/2027/events",
+    );
+    assert.ok(events.length > 20);
+    for (const event of events) {
+      assert.match(event.sourceUrl, /^https:\/\/www\.mlh\.com\/events\/[^/]+\/prizes$/);
+      assert.match(event.startDate ?? "", isoDate);
+      assert.ok(["Online", "Offline", "Hybrid"].includes(event.mode ?? ""));
+    }
+  });
+});
+
+describe("lablab adapter", () => {
+  it("joins listed events with dates from the page payload", () => {
+    const events = ADAPTERS["lablab-html"](
+      fixture("lablab.html"),
+      "https://lablab.ai/ai-hackathons",
+    );
+    assert.ok(events.length > 5);
+    const amd = events.find((event) => event.title === "AMD Developer Hackathon: ACT III");
+    assert.equal(amd?.startDate, "2026-10-12");
+    assert.equal(amd?.endDate, "2026-10-18");
+    assert.equal(amd?.mode, "Hybrid");
   });
 });
 
