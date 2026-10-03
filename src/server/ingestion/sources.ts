@@ -81,6 +81,10 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
     region: "india",
     adapter: "hackerearth-api",
     allowedHosts: ["hackerearth.com"],
+    // Returns HTTP 403 to GitHub Actions runners (works from residential
+    // networks). It only lists a handful of events, so it stays off rather
+    // than marking every crawl as degraded.
+    enabled: false,
   },
   {
     id: "mlh",
