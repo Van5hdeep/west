@@ -1,35 +1,44 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { useScroll } from "motion/react";
+import { useRef } from "react";
 
-import { Button } from "@/components/ui/button";
-
+import { FinalCta } from "./FinalCta";
 import { GlobeHero } from "./GlobeHero";
+import { GlobeLineArt } from "./GlobeLineArt";
+import { LandingFooter } from "./LandingFooter";
 import { LandingNav } from "./LandingNav";
+import { ClosingSoonScene } from "./scenes/ClosingSoonScene";
+import { FiltersScene } from "./scenes/FiltersScene";
+import { LiveIndexScene } from "./scenes/LiveIndexScene";
+import { MergeScene } from "./scenes/MergeScene";
+import { RadarScene } from "./scenes/RadarScene";
+import { SourcesScene } from "./scenes/SourcesScene";
 import { useLenis } from "./use-lenis";
 
 /** The landing is always Night, whatever theme the app uses. */
 export function LandingPage() {
   useLenis();
+  const actTwo = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: actTwo, offset: ["start end", "end end"] });
 
   return (
     <div className="dark min-h-screen overflow-x-clip bg-background text-foreground">
       <LandingNav />
       <GlobeHero />
 
-      {/* Phase 3 replaces this with the capability showcase. */}
-      <section id="how" className="grid place-items-center px-4 py-32 text-center">
-        <div className="max-w-xl">
-          <h2 className="text-display">Every open hackathon, closing soonest first.</h2>
-          <p className="mt-4 text-muted-foreground">
-            WEST keeps one index of open hackathons from across the web.
-          </p>
-          <Button asChild size="lg" className="mt-8" trailingIcon={<ArrowUpRight />}>
-            <Link to="/search" search={{ category: "Hackathons" }}>
-              Explore hackathons
-            </Link>
-          </Button>
+      {/* Act 2: the capability showcase, over a faint globe that keeps turning. */}
+      <div ref={actTwo} id="how" className="relative isolate bg-background">
+        <GlobeLineArt progress={scrollYProgress} />
+        <div className="relative z-10">
+          <LiveIndexScene />
+          <SourcesScene />
+          <RadarScene />
+          <FiltersScene />
+          <ClosingSoonScene />
+          <MergeScene />
+          <FinalCta />
         </div>
-      </section>
+      </div>
+      <LandingFooter />
     </div>
   );
 }

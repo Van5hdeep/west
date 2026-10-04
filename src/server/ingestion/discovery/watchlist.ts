@@ -1,13 +1,16 @@
+import { COMPANY_IDENTITIES, type CompanyIdentity } from "../../../lib/watched-companies";
+
 /**
  * Companies whose own sites WEST watches for hackathons. Pages are scanned for
  * hackathon links each run; names drive news queries; domains mark a
  * discovered page as the company's official listing.
  *
+ * Names and domains live in `src/lib/watched-companies.ts` (shared with the landing page);
+ * this file adds the crawl settings per company.
+ *
  * Only add pages that respond to plain HTTP requests (no 403 bot walls).
  */
-export type WatchedCompany = {
-  name: string;
-  domains: string[];
+export type WatchedCompany = CompanyIdentity & {
   pages?: string[];
   /** Also search news for "<name> hackathon". */
   newsQuery?: boolean;
@@ -17,97 +20,59 @@ export type WatchedCompany = {
   eventPath?: RegExp;
 };
 
-export const WATCHED_COMPANIES: WatchedCompany[] = [
-  {
-    name: "NVIDIA",
-    domains: ["nvidia.com"],
-    pages: ["https://www.nvidia.com/en-us/events/"],
-    newsQuery: true,
-  },
-  {
-    name: "Google",
-    domains: ["google.com", "withgoogle.com", "googleblog.com", "goo.gle"],
-    pages: ["https://developers.google.com/events"],
-    newsQuery: true,
-  },
-  {
-    name: "Microsoft",
-    domains: ["microsoft.com"],
+type CrawlSettings = Omit<WatchedCompany, keyof CompanyIdentity>;
+
+const SETTINGS: Record<string, CrawlSettings> = {
+  NVIDIA: { pages: ["https://www.nvidia.com/en-us/events/"], newsQuery: true },
+  Google: { pages: ["https://developers.google.com/events"], newsQuery: true },
+  Microsoft: {
     pages: [
       "https://developer.microsoft.com/en-us/reactor/",
       "https://www.microsoft.com/en-us/garage/",
     ],
     newsQuery: true,
   },
-  {
-    name: "AWS",
-    domains: ["amazon.com", "aws.amazon.com"],
-    pages: ["https://aws.amazon.com/events/"],
-    newsQuery: true,
-  },
-  { name: "Meta", domains: ["meta.com", "facebook.com"], newsQuery: true },
-  { name: "IBM", domains: ["ibm.com"], pages: ["https://www.ibm.com/events"], newsQuery: true },
-  {
-    name: "Intel",
-    domains: ["intel.com"],
+  AWS: { pages: ["https://aws.amazon.com/events/"], newsQuery: true },
+  Meta: { newsQuery: true },
+  IBM: { pages: ["https://www.ibm.com/events"], newsQuery: true },
+  Intel: {
     pages: ["https://www.intel.com/content/www/us/en/developer/events/overview.html"],
     newsQuery: true,
   },
-  {
-    name: "Qualcomm",
-    domains: ["qualcomm.com"],
-    pages: ["https://www.qualcomm.com/developer/events"],
-    newsQuery: true,
-  },
-  {
-    name: "Samsung",
-    domains: ["samsung.com"],
-    pages: ["https://developer.samsung.com/events"],
-    newsQuery: true,
-  },
-  { name: "Adobe", domains: ["adobe.com"], pages: ["https://www.adobe.com/events.html"] },
-  { name: "Apple", domains: ["apple.com"], pages: ["https://developer.apple.com/events/"] },
-  {
-    name: "Atlassian",
-    domains: ["atlassian.com"],
-    pages: ["https://www.atlassian.com/company/events"],
-  },
-  { name: "MongoDB", domains: ["mongodb.com"], pages: ["https://www.mongodb.com/events"] },
-  { name: "Databricks", domains: ["databricks.com"], pages: ["https://www.databricks.com/events"] },
-  { name: "Red Hat", domains: ["redhat.com"], pages: ["https://developers.redhat.com/events"] },
-  {
-    name: "Anthropic",
-    domains: ["anthropic.com", "claude.com"],
-    pages: ["https://www.anthropic.com/events"],
-  },
-  { name: "OpenAI", domains: ["openai.com"], newsQuery: true },
-  { name: "Salesforce", domains: ["salesforce.com"], newsQuery: true },
-  { name: "Solana", domains: ["solana.com"], pages: ["https://solana.com/events"] },
-  {
-    name: "Polygon",
-    domains: ["polygon.technology"],
-    pages: ["https://polygon.technology/events"],
-  },
+  Qualcomm: { pages: ["https://www.qualcomm.com/developer/events"], newsQuery: true },
+  Samsung: { pages: ["https://developer.samsung.com/events"], newsQuery: true },
+  Adobe: { pages: ["https://www.adobe.com/events.html"] },
+  Apple: { pages: ["https://developer.apple.com/events/"] },
+  Atlassian: { pages: ["https://www.atlassian.com/company/events"] },
+  MongoDB: { pages: ["https://www.mongodb.com/events"] },
+  Databricks: { pages: ["https://www.databricks.com/events"] },
+  "Red Hat": { pages: ["https://developers.redhat.com/events"] },
+  Anthropic: { pages: ["https://www.anthropic.com/events"] },
+  OpenAI: { newsQuery: true },
+  Salesforce: { newsQuery: true },
+  Solana: { pages: ["https://solana.com/events"] },
+  Polygon: { pages: ["https://polygon.technology/events"] },
   // India
-  { name: "Flipkart", domains: ["flipkart.com", "flipkartcareers.com"], newsQuery: true },
-  { name: "Infosys", domains: ["infosys.com"], newsQuery: true },
-  { name: "TCS", domains: ["tcs.com"], newsQuery: true },
-  { name: "Wipro", domains: ["wipro.com"], newsQuery: true },
-  { name: "Reliance Jio", domains: ["jio.com"], newsQuery: true },
-  { name: "Smart India Hackathon", domains: ["sih.gov.in", "mic.gov.in"], newsQuery: true },
+  Flipkart: { newsQuery: true },
+  Infosys: { newsQuery: true },
+  TCS: { newsQuery: true },
+  Wipro: { newsQuery: true },
+  "Reliance Jio": { newsQuery: true },
+  "Smart India Hackathon": { newsQuery: true },
   // Community hackathon hubs without a structured feed
-  {
-    name: "ETHGlobal",
-    domains: ["ethglobal.com"],
+  ETHGlobal: {
     pages: ["https://ethglobal.com/events"],
     hub: true,
     eventPath: /^\/events\/[a-z0-9-]+\/?$/,
   },
-  {
-    name: "TAIKAI",
-    domains: ["taikai.network"],
+  TAIKAI: {
     pages: ["https://taikai.network/en/hackathons"],
     hub: true,
     eventPath: /^\/[^/]+\/hackathons\/[^/]+\/?$/,
   },
-];
+};
+
+export const WATCHED_COMPANIES: WatchedCompany[] = COMPANY_IDENTITIES.map((company) => ({
+  ...company,
+  ...SETTINGS[company.name],
+}));

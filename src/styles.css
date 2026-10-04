@@ -379,3 +379,9 @@ html[data-motion="reduce"] *::after {
 .no-scrollbar {
   scrollbar-width: none;
 }
+
+@keyframes west-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}

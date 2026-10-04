@@ -174,7 +174,7 @@ export function GlobeHero() {
         </h1>
 
         <motion.div
-          key={isStatic ? "static" : "live"}
+          key={isStatic ? "eyebrow-static" : "eyebrow-live"}
           className="absolute inset-x-0 top-[96px] flex justify-center sm:top-[104px]"
           style={isStatic ? {} : { opacity: fade }}
         >
@@ -185,7 +185,7 @@ export function GlobeHero() {
 
         <div className="pointer-events-none absolute inset-x-0 top-[24%] flex justify-center sm:top-[36%]">
           <motion.div
-            key={isStatic ? "static" : "live"}
+            key={isStatic ? "wordmark-static" : "wordmark-live"}
             className="w-[86vw] max-w-[1100px] -translate-y-1/2 sm:w-[78vw]"
             style={
               isStatic
@@ -235,7 +235,7 @@ export function GlobeHero() {
         />
 
         <motion.div
-          key={isStatic ? "static" : "live"}
+          key={isStatic ? "cta-static" : "cta-live"}
           className="absolute inset-x-0 bottom-8 flex flex-col items-center gap-4 sm:bottom-10"
           style={isStatic ? {} : { opacity: fade }}
         >

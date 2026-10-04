@@ -73,6 +73,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       );
     }
 
+    if (asChild) {
+      return (
+        <Comp className={classes} ref={ref} {...props}>
+          {children}
+        </Comp>
+      );
+    }
+
     return (
       <Comp className={classes} ref={ref} {...props}>
         {children}
