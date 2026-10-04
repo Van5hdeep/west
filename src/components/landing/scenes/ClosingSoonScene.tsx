@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotionSafe } from "@/components/motion/use-reduced-motion-safe";
 
 import { explore } from "../links";
-import { useNow } from "../use-now";
+import { useNow } from "@/lib/use-now";
 import { useLandingData } from "../use-landing-data";
 import { LandingEventCard } from "./LandingEventCard";
 import { Scene, SceneHeader } from "./Scene";

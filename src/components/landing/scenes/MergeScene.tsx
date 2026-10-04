@@ -3,7 +3,7 @@ import { useMemo } from "react";
 
 import type { Opportunity } from "@/data/opportunities";
 
-import { useNow } from "../use-now";
+import { useNow } from "@/lib/use-now";
 import { useLandingData } from "../use-landing-data";
 import { LandingEventCard, SourcePill } from "./LandingEventCard";
 import { Scene, SceneHeader } from "./Scene";

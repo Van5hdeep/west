@@ -5,7 +5,7 @@ import { filterOpportunities, type OpportunityQuery } from "@/lib/opportunities"
 import { cn } from "@/lib/utils";
 
 import { explore } from "../links";
-import { useNow } from "../use-now";
+import { useNow } from "@/lib/use-now";
 import { useLandingData } from "../use-landing-data";
 import { LandingEventCard } from "./LandingEventCard";
 import { Scene, SceneHeader } from "./Scene";

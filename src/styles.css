@@ -385,3 +385,21 @@ html[data-motion="reduce"] *::after {
     transform: translateX(-50%);
   }
 }
+
+@keyframes west-iris {
+  from {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.08);
+  }
+}
+
+@keyframes west-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

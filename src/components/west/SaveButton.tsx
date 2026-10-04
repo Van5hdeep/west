@@ -1,4 +1,5 @@
 import { Bookmark } from "lucide-react";
+import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 import { useSaved } from "@/lib/saved-store";
@@ -21,18 +22,20 @@ export function SaveButton({
     <button
       type="button"
       aria-pressed={saved}
-      aria-label={saved ? "Unsave opportunity" : "Save opportunity"}
+      aria-label={saved ? "Remove from saved" : "Save hackathon"}
+      title={saved ? "Remove from saved" : "Save"}
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         toggleSaved(id);
+        toast(saved ? "Removed from saved" : "Saved");
       }}
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-lg border text-sm font-medium transition-all duration-150 active:scale-[0.97]",
-        size === "icon" ? "size-9 rounded-full" : "h-9 px-3",
+        "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border text-sm font-medium transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.97]",
+        size === "icon" ? "size-9" : "h-9 px-4",
         saved
-          ? "border-primary/20 bg-primary/10 text-primary"
-          : "border-border bg-background text-muted-foreground hover:border-foreground/25 hover:text-foreground",
+          ? "border-signal/30 bg-signal-soft text-signal"
+          : "border-border bg-card text-muted-foreground hover:border-signal/30 hover:text-foreground",
         className,
       )}
     >
