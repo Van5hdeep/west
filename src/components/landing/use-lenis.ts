@@ -1,11 +1,11 @@
 import Lenis from "lenis";
 import { useEffect } from "react";
 
-import { useReducedMotionSafe } from "@/components/motion/use-reduced-motion-safe";
+import { useLandingStatic } from "./use-landing-static";
 
 /** Smooth, inertial scrolling for the landing page only. Off under reduced motion. */
 export function useLenis() {
-  const reduced = useReducedMotionSafe();
+  const reduced = useLandingStatic();
 
   useEffect(() => {
     if (reduced) return;

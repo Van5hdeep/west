@@ -1,12 +1,17 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const STORAGE_KEY = "west.saved";
+const DEFAULT_ALERTS = [7, 1];
 
 type SavedContextValue = {
   savedIds: string[];
   isSaved: (id: string) => boolean;
   toggleSaved: (id: string) => void;
   remove: (id: string) => void;
+  /** Removes several saved ids at once (used for "Clear closed"). */
+  clearIds: (ids: string[]) => void;
+  clearAll: () => void;
+  resetAlertOffsets: () => void;
   alertOffsets: number[];
   toggleAlertOffset: (days: number) => void;
 };
@@ -15,7 +20,7 @@ const SavedContext = createContext<SavedContextValue | null>(null);
 
 export function SavedProvider({ children }: { children: React.ReactNode }) {
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [alertOffsets, setAlertOffsets] = useState<number[]>([7, 1]);
+  const [alertOffsets, setAlertOffsets] = useState<number[]>(DEFAULT_ALERTS);
 
   useEffect(() => {
     try {
@@ -46,6 +51,14 @@ export function SavedProvider({ children }: { children: React.ReactNode }) {
     setSavedIds((prev) => prev.filter((x) => x !== id));
   }, []);
 
+  const clearIds = useCallback((ids: string[]) => {
+    setSavedIds((prev) => prev.filter((id) => !ids.includes(id)));
+  }, []);
+
+  const clearAll = useCallback(() => setSavedIds([]), []);
+
+  const resetAlertOffsets = useCallback(() => setAlertOffsets(DEFAULT_ALERTS), []);
+
   const toggleAlertOffset = useCallback((days: number) => {
     setAlertOffsets((prev) =>
       prev.includes(days) ? prev.filter((d) => d !== days) : [...prev, days].sort((a, b) => b - a),
@@ -58,10 +71,22 @@ export function SavedProvider({ children }: { children: React.ReactNode }) {
       isSaved: (id: string) => savedIds.includes(id),
       toggleSaved,
       remove,
+      clearIds,
+      clearAll,
+      resetAlertOffsets,
       alertOffsets,
       toggleAlertOffset,
     }),
-    [savedIds, toggleSaved, remove, alertOffsets, toggleAlertOffset],
+    [
+      savedIds,
+      toggleSaved,
+      remove,
+      clearIds,
+      clearAll,
+      resetAlertOffsets,
+      alertOffsets,
+      toggleAlertOffset,
+    ],
   );
 
   return <SavedContext.Provider value={value}>{children}</SavedContext.Provider>;

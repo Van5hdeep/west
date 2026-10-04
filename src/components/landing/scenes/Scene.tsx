@@ -4,8 +4,9 @@ import { useMotionValue, useScroll, type MotionValue } from "motion/react";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 
 import { TextReveal } from "@/components/motion/TextReveal";
-import { useReducedMotionSafe } from "@/components/motion/use-reduced-motion-safe";
 import { cn } from "@/lib/utils";
+
+import { useLandingStatic } from "../use-landing-static";
 
 type SceneProps = {
   id: string;
@@ -21,7 +22,7 @@ type SceneProps = {
  * Under reduced motion it is an ordinary stacked section showing the final state.
  */
 export function Scene(props: SceneProps) {
-  const reduced = useReducedMotionSafe();
+  const reduced = useLandingStatic();
   return reduced ? <StaticScene {...props} /> : <PinnedScene {...props} />;
 }
 

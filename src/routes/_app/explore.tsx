@@ -1,8 +1,8 @@
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, stripSearchParams, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { LayoutGrid, List, Search, SlidersHorizontal } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { ActiveFilterChips, activeFilters } from "@/components/explore/ActiveFilterChips";
 import { NowProvider } from "@/components/explore/Countdown";
@@ -34,6 +34,7 @@ import {
 import { rememberExploreSearch } from "@/lib/last-explore";
 import { filterOpportunities } from "@/lib/opportunities";
 import { pickTrending } from "@/lib/trending";
+import { usePreferences } from "@/lib/preferences-store";
 import { useExploreSearch } from "@/lib/use-explore-search";
 
 export const Route = createFileRoute("/_app/explore")({
@@ -75,6 +76,24 @@ function ExplorePage() {
   const isMobile = useIsMobile();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [queryText, setQueryText] = useState(search.q);
+
+  // Settings → Preferences: start from the saved defaults, but only when Explore is opened with
+  // no filters of its own. They are written into the URL once, so the view stays shareable.
+  const { prefs, ready } = usePreferences();
+  const rawSearch = useRouterState({ select: (state) => state.location.search });
+  const appliedDefaults = useRef(false);
+  useEffect(() => {
+    if (!ready || appliedDefaults.current) return;
+    appliedDefaults.current = true;
+    if (Object.keys(rawSearch).length > 0) return;
+    const { region, sort, themes, view } = prefs.defaults;
+    const patch: Partial<ExploreSearch> = {};
+    if (region !== "Any") patch.region = [region];
+    if (sort !== "Closing Soon") patch.sort = sort;
+    if (themes.length > 0) patch.themes = themes;
+    if (view !== "grid") patch.view = view;
+    if (Object.keys(patch).length > 0) update(patch, { replace: true });
+  }, [ready, prefs.defaults, rawSearch, update]);
 
   const events = useQuery({
     queryKey: ["opportunities", "all"],

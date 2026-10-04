@@ -5,7 +5,6 @@ import { useEffect, type ReactNode } from "react";
 import { EventHero } from "@/components/event/EventHero";
 import { SimilarEvents } from "@/components/event/SimilarEvents";
 import { SourcesList } from "@/components/event/SourcesList";
-import { DeadlineAlerts } from "@/components/west/DeadlineAlerts";
 import { Button } from "@/components/ui/button";
 import { fetchOpportunity } from "@/lib/api";
 import { useLastExploreSearch } from "@/lib/last-explore";
@@ -172,7 +171,17 @@ function EventDetails() {
 
         <aside className="space-y-4">
           <SourcesList event={o} />
-          <DeadlineAlerts />
+          <p className="rounded-lg border border-border bg-surface p-4 text-[13px] text-muted-foreground">
+            Calendar files include reminder alarms. Choose how early under{" "}
+            <Link
+              to="/settings"
+              search={{ tab: "notifications" }}
+              className="text-signal underline underline-offset-4"
+            >
+              Settings → Notifications
+            </Link>
+            .
+          </p>
         </aside>
       </div>
 

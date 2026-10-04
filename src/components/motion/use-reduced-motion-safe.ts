@@ -7,16 +7,17 @@ import { useEffect, useState } from "react";
  */
 export function useReducedMotionSafe(): boolean {
   const osPrefers = useReducedMotion() ?? false;
-  const [override, setOverride] = useState(false);
+  const [mode, setMode] = useState("system");
 
   useEffect(() => {
     const root = document.documentElement;
-    const read = () => setOverride(root.dataset["motion"] === "reduce");
+    const read = () => setMode(root.dataset["motion"] ?? "system");
     read();
     const observer = new MutationObserver(read);
     observer.observe(root, { attributes: true, attributeFilter: ["data-motion"] });
     return () => observer.disconnect();
   }, []);
 
-  return osPrefers || override;
+  if (mode === "allow") return false; // Settings: ignore the OS preference
+  return osPrefers || mode === "reduce";
 }

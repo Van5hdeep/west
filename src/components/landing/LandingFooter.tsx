@@ -26,10 +26,9 @@ export function LandingFooter() {
           <Link to="/sources" className={linkClass}>
             Sources
           </Link>
-          {/* /help is built in Phase 6; a plain anchor keeps this file type-safe until then. */}
-          <a href="/help" className={linkClass}>
+          <Link to="/help" className={linkClass}>
             Help
-          </a>
+          </Link>
           <Link to="/about" className={linkClass}>
             About
           </Link>

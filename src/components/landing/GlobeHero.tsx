@@ -5,7 +5,6 @@ import { ArrowDown, ArrowUpRight, CalendarClock, Globe2, Radio, Tags } from "luc
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { WestWordmark } from "@/components/brand/WestWordmark";
-import { useReducedMotionSafe } from "@/components/motion/use-reduced-motion-safe";
 import { Button } from "@/components/ui/button";
 import { fetchCrawlerStatus } from "@/lib/api";
 
@@ -13,6 +12,7 @@ import { FeatureChip } from "./FeatureChip";
 import { explore } from "./links";
 import type { GlobeHandle } from "./globe/GlobeCanvas";
 import { StarField } from "./StarField";
+import { useLandingStatic } from "./use-landing-static";
 
 const GlobeCanvas = lazy(() =>
   import("./globe/GlobeCanvas").then((m) => ({ default: m.GlobeCanvas })),
@@ -38,7 +38,7 @@ const dollyFor = (p: number) => 1 + 0.06 * seg(p, 0, 0.45);
 const BOOST_TAU = 0.13; // seconds; the scroll-velocity boost is gone after ~400 ms
 
 export function GlobeHero() {
-  const reduced = useReducedMotionSafe();
+  const reduced = useLandingStatic();
   const [armed, setArmed] = useState(false);
   const [ready, setReady] = useState(false);
   const [fallback, setFallback] = useState(false);

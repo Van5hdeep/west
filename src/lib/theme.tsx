@@ -16,7 +16,7 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 /** Inlined in <head> so the right theme is applied before first paint. */
-export const THEME_INIT_SCRIPT = `(function(){try{var p=localStorage.getItem("${THEME_KEY}");if(p!=="day"&&p!=="system")p="night";var d=p==="night"||(p==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){document.documentElement.classList.add("dark");}})();`;
+export const THEME_INIT_SCRIPT = `(function(){var r=document.documentElement;try{var p=localStorage.getItem("${THEME_KEY}");if(p!=="day"&&p!=="system")p="night";var d=p==="night"||(p==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);r.classList.toggle("dark",d);r.style.colorScheme=d?"dark":"light";}catch(e){r.classList.add("dark");}try{var q=JSON.parse(localStorage.getItem("west.prefs")||"{}");if(q.density==="compact")r.dataset.density="compact";if(q.textSize==="large")r.dataset.text="large";if(q.motion==="reduce"||q.motion==="allow")r.dataset.motion=q.motion;}catch(e){}})();`;
 
 function readPreference(): ThemePreference {
   try {

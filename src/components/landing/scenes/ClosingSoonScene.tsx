@@ -1,11 +1,10 @@
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-import { useReducedMotionSafe } from "@/components/motion/use-reduced-motion-safe";
-
 import { explore } from "../links";
 import { useNow } from "@/lib/use-now";
 import { useLandingData } from "../use-landing-data";
+import { useLandingStatic } from "../use-landing-static";
 import { LandingEventCard } from "./LandingEventCard";
 import { Scene, SceneHeader } from "./Scene";
 
@@ -37,7 +36,7 @@ function Rail({
   progress: MotionValue<number>;
   events: ReturnType<typeof useLandingData>["events"];
 }) {
-  const reduced = useReducedMotionSafe();
+  const reduced = useLandingStatic();
   const now = useNow(1000);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);

@@ -1,69 +1,193 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { formatDistanceToNow } from "date-fns";
+import { Gift, ShieldCheck, UserX } from "lucide-react";
+import { useMemo } from "react";
 
-import { WestLogo } from "@/components/west/WestLogo";
+import { Pipeline } from "@/components/about/Pipeline";
+import { Reveal } from "@/components/motion/Reveal";
+import { SourceLogo } from "@/components/west/badges";
+import { fetchCrawlerStatus, fetchSources, searchOpportunities } from "@/lib/api";
+import { filterOpportunities } from "@/lib/opportunities";
 
 export const Route = createFileRoute("/_app/about")({
   head: () => ({
     meta: [
-      { title: "About WEST — Web Event Scraping Tool" },
+      { title: "About WEST" },
       {
         name: "description",
         content:
-          "WEST is a search engine for technology opportunities: hackathons, conferences, competitions, workshops and open-source programs.",
+          "WEST is an index of every open hackathon, collected from platforms and company pages, merged and ordered by when registration closes.",
       },
-      { property: "og:title", content: "About WEST — Web Event Scraping Tool" },
+      { property: "og:title", content: "About WEST" },
       {
         property: "og:description",
-        content: "How WEST discovers, verifies and ranks technology opportunities from the web.",
+        content: "How WEST finds, merges and retires hackathon listings.",
       },
     ],
   }),
   component: AboutPage,
 });
 
+const PRINCIPLES = [
+  {
+    icon: Gift,
+    title: "Free",
+    body: "No ads, no paywall, no premium tier. WEST runs on free infrastructure.",
+  },
+  {
+    icon: UserX,
+    title: "No account needed",
+    body: "Saved events and settings stay in your browser. There is nothing to sign up for.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Polite to the web",
+    body: "WEST reads public pages only, respects robots.txt when discovering pages, and always links back to the original source.",
+  },
+];
+
 function AboutPage() {
+  const status = useQuery({
+    queryKey: ["crawler-status"],
+    queryFn: fetchCrawlerStatus,
+    staleTime: 60_000,
+  });
+  const sources = useQuery({ queryKey: ["sources"], queryFn: fetchSources, staleTime: 60_000 });
+  const events = useQuery({
+    queryKey: ["opportunities", "all"],
+    queryFn: () => searchOpportunities({ perPage: 2000 }),
+    staleTime: 5 * 60_000,
+  });
+
+  const active = useMemo(() => (sources.data ?? []).filter((s) => s.active), [sources.data]);
+  const merged = useMemo(
+    () =>
+      filterOpportunities({}, events.data?.results ?? []).filter((e) => e.sources.length > 1)
+        .length,
+    [events.data],
+  );
+
+  const indexed = status.data ? status.data.indexed.toLocaleString("en-IN") : "—";
+  const lastCrawl = status.data?.lastCrawl
+    ? formatDistanceToNow(new Date(status.data.lastCrawl), { addSuffix: true })
+    : "not yet";
+
   return (
-    <div className="mx-auto max-w-3xl">
-      <WestLogo className="size-10 rounded-xl" />
-      <h1 className="mt-5 text-2xl font-semibold sm:text-3xl">About WEST</h1>
-      <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">
-        WEST — Web Event Scraping Tool — is a search engine for technology opportunities. Instead of
-        checking a dozen hackathon platforms, community calendars and university pages, you search
-        once and WEST surfaces what is open, closing soon and worth your weekend.
-      </p>
-      <div className="mt-8 space-y-6">
-        {[
-          {
-            title: "Discover",
-            body: "Server-side source adapters fetch configured public listing pages and normalise every discovered event into one schema.",
-          },
-          {
-            title: "Verify",
-            body: "Every result retains the exact URL collected from its source. A verified-source badge is shown only when that event URL remains on the configured source domain.",
-          },
-          {
-            title: "Rank",
-            body: "Results are ranked by relevance to your interests, deadline urgency, and how popular an opportunity is among other WEST users.",
-          },
-          {
-            title: "Remind",
-            body: "Save an opportunity and WEST tracks its registration deadline, alerting you 7, 3 or 1 day before it closes.",
-          },
-        ].map((s) => (
-          <section key={s.title} className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-[15px] font-semibold">{s.title}</h2>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">{s.body}</p>
-          </section>
-        ))}
-      </div>
-      <p className="mt-8 text-[12.5px] text-muted-foreground">
-        WEST currently crawls the configured public sources from its backend. Persistent storage and
-        scheduled runs must be configured before a production deployment.{" "}
-        <Link to="/sources" className="text-foreground underline underline-offset-4">
-          See the sources
-        </Link>{" "}
-        See live source status.
-      </p>
+    <div className="mx-auto max-w-[1040px] space-y-16 pb-8">
+      <header className="max-w-[760px]">
+        <h1 className="font-display text-[clamp(32px,5vw,52px)] font-normal leading-[1.08] tracking-[-0.03em]">
+          A map of every open hackathon.
+        </h1>
+        <p className="mt-5 max-w-[60ch] text-[16px] leading-relaxed text-muted-foreground">
+          WEST is short for Web Event Scraping Tool. Instead of checking a dozen platforms, company
+          pages and news sites, you open one list, ordered by the deadline you can't miss.
+        </p>
+      </header>
+
+      <section aria-labelledby="stats-heading">
+        <h2 id="stats-heading" className="sr-only">
+          Right now
+        </h2>
+        <dl className="grid gap-4 sm:grid-cols-3">
+          {[
+            { label: "Open hackathons", value: indexed },
+            { label: "Sources monitored", value: sources.data ? String(active.length) : "—" },
+            { label: "Last crawl", value: lastCrawl },
+          ].map((stat) => (
+            <div key={stat.label} className="rounded-lg border border-border bg-card p-5">
+              <dt className="text-eyebrow text-muted-foreground">{stat.label}</dt>
+              <dd className="mt-2 font-mono text-[28px] font-medium leading-tight">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-labelledby="how-heading">
+        <h2 id="how-heading" className="font-display text-[26px] font-normal tracking-[-0.02em]">
+          How the index works
+        </h2>
+        <div className="mt-6">
+          <Pipeline
+            stats={{
+              crawl: `${active.length || "—"} sources · every 3 h`,
+              understand: `${indexed} listings read`,
+              merge: events.data ? `${merged} merged across platforms` : "—",
+              expire: "On the closing day",
+            }}
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="sources-heading">
+        <h2
+          id="sources-heading"
+          className="font-display text-[26px] font-normal tracking-[-0.02em]"
+        >
+          Where listings come from
+        </h2>
+        <ul className="mt-6 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
+          {active.map((source) => (
+            <li
+              key={source.id}
+              className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3"
+            >
+              <SourceLogo
+                source={source.name}
+                {...(source.logoUrl ? { logoUrl: source.logoUrl } : {})}
+                className="size-8"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-medium">{source.name}</span>
+                <span className="block truncate text-[12px] text-muted-foreground">
+                  {source.kind}
+                </span>
+              </span>
+              <span className="font-mono text-[13px] text-muted-foreground">
+                {source.discovered}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-[14px]">
+          <Link to="/sources" className="text-signal underline-offset-4 hover:underline">
+            See live source status
+          </Link>
+        </p>
+      </section>
+
+      <section aria-labelledby="principles-heading">
+        <h2
+          id="principles-heading"
+          className="font-display text-[26px] font-normal tracking-[-0.02em]"
+        >
+          Principles
+        </h2>
+        <ul className="mt-6 grid gap-4 md:grid-cols-3">
+          {PRINCIPLES.map((principle, index) => (
+            <li key={principle.title}>
+              <Reveal delay={index * 0.06} className="h-full">
+                <div className="h-full rounded-lg border border-border bg-card p-5">
+                  <principle.icon className="size-6 text-signal" strokeWidth={1.5} />
+                  <h3 className="mt-3 text-[16px] font-semibold">{principle.title}</h3>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">
+                    {principle.body}
+                  </p>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <footer className="border-t border-border pt-6 text-[13px] leading-relaxed text-muted-foreground">
+        <p>
+          Credits: hackathon data belongs to the platforms and organizers it comes from; WEST links
+          back to every original listing. The globe on the home page uses land outlines from Natural
+          Earth (public domain). Place lookup for “Use my location” is provided by OpenStreetMap
+          Nominatim.
+        </p>
+      </footer>
     </div>
   );
 }

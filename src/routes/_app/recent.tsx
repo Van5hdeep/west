@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { EmptyResults } from "@/components/west/EmptyResults";
-import { EventCard } from "@/components/west/EventCard";
+import { NowProvider } from "@/components/explore/Countdown";
+import { EventRow } from "@/components/explore/EventRow";
 import { Button } from "@/components/ui/button";
 import { searchOpportunities } from "@/lib/api";
 import { useRecent } from "@/lib/recent-store";
@@ -45,7 +46,11 @@ function RecentPage() {
         {isLoading ? null : events.length === 0 ? (
           <EmptyResults title="Nothing viewed yet" message="Hackathons you open show up here." />
         ) : (
-          events.map((event) => <EventCard key={event.id} opportunity={event} />)
+          <NowProvider>
+            {events.map((event) => (
+              <EventRow key={event.id} event={event} />
+            ))}
+          </NowProvider>
         )}
       </div>
     </div>

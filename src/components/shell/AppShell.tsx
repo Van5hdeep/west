@@ -36,6 +36,7 @@ export function AppShell() {
       <SidebarProvider
         open={open}
         onOpenChange={onOpenChange}
+        className="west-app"
         style={{ "--sidebar-width": "264px", "--sidebar-width-icon": "72px" } as CSSProperties}
       >
         <AppSidebar />
