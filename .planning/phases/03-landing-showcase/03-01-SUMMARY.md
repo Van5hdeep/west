@@ -6,5 +6,5 @@ Done 2026-10-04. `Scene` (pinned sticky scene, static stacked under reduced moti
 rail with countdowns). All links go through `landing/links.ts` and currently point at `/search`; Phase 4
 swaps that one file to `/explore`. `TextReveal` now watches its heading with `useInView` (an
 IntersectionObserver on the masked line never fires). Verified from the DOM: live data in every scene and
-the reduced-motion layout. Scroll choreography was NOT visually verified in the last pass because the
-browser pane was hidden (animations do not tick there).
+the reduced-motion layout. All six scenes were later viewed mid-scroll in the browser (counter, orbit, radar sweep, filter
+counts 214/168/55, closing rail with live countdowns, BigRed//Hacks merge).
