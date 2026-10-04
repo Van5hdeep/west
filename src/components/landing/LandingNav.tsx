@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
+import { explore } from "./links";
+
 const LINKS = [
   { label: "How it works", href: "#how" },
   { label: "Sources", href: "#sources" },
@@ -60,9 +62,7 @@ export function LandingNav() {
             className="hidden sm:inline-flex"
             trailingIcon={<ArrowUpRight />}
           >
-            <Link to="/search" search={{ category: "Hackathons" }}>
-              Explore hackathons
-            </Link>
+            <Link {...explore()}>Explore hackathons</Link>
           </Button>
           <Button
             variant="ghost"
@@ -100,9 +100,7 @@ export function LandingNav() {
             </SheetClose>
           </nav>
           <Button asChild size="lg" className="mt-6 w-full" trailingIcon={<ArrowUpRight />}>
-            <Link to="/search" search={{ category: "Hackathons" }}>
-              Explore hackathons
-            </Link>
+            <Link {...explore()}>Explore hackathons</Link>
           </Button>
         </SheetContent>
       </Sheet>

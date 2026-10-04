@@ -2,6 +2,7 @@ import { motion, useSpring, useTransform, type MotionValue } from "motion/react"
 
 import { WATCHED_COMPANY_NAMES } from "@/lib/watched-companies";
 
+import { explore } from "../links";
 import { Scene, SceneHeader } from "./Scene";
 
 /** Names that fit the radar without crowding it; the full list lives in the crawler watchlist. */
@@ -29,8 +30,7 @@ export function RadarScene() {
             body="We watch company event pages and the news, so a new NVIDIA or Google hackathon shows up without you hunting for it."
             link={{
               label: "Explore company hackathons",
-              to: "/search",
-              search: { category: "Hackathons" },
+              ...explore({ region: "Online" }),
             }}
           />
           <Radar progress={progress} />

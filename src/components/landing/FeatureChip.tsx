@@ -4,12 +4,13 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import type { explore } from "./links";
+
 type FeatureChipProps = {
   icon: ReactNode;
   title: string;
   subtitle: string;
-  to: "/search";
-  search?: { q?: string; category?: string };
+  link: ReturnType<typeof explore>;
   /** Hero scroll progress; chips drift outward and fade across p 0 → 0.2. */
   progress?: MotionValue<number> | undefined;
   /** Outward drift in px at the end of the fade. */
@@ -21,8 +22,7 @@ export function FeatureChip({
   icon,
   title,
   subtitle,
-  to,
-  search,
+  link,
   progress,
   drift,
   className,
@@ -30,8 +30,7 @@ export function FeatureChip({
   return (
     <ChipShell progress={progress} drift={drift} className={className}>
       <Link
-        to={to}
-        search={search as never}
+        {...link}
         className="glass !bg-[oklch(0.14_0.012_160/0.62)] group flex items-center gap-3 rounded-[14px] p-3 pr-5 text-left text-white transition-transform duration-150 ease-out hover:-translate-y-0.5"
       >
         <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-signal [&_svg]:size-4">

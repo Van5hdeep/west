@@ -8,7 +8,7 @@ import { EventCard } from "@/components/west/EventCard";
 import { EmptyResults } from "@/components/west/EmptyResults";
 import { DeadlineAlerts } from "@/components/west/DeadlineAlerts";
 
-export const Route = createFileRoute("/saved")({
+export const Route = createFileRoute("/_app/saved")({
   head: () => ({
     meta: [
       { title: "Saved Opportunities — WEST" },
@@ -50,7 +50,7 @@ function SavedPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl">
       <h1 className="text-2xl font-semibold sm:text-3xl">Saved Opportunities</h1>
       <p className="mt-1.5 text-[13.5px] text-muted-foreground">
         {saved.length} saved · grouped by registration status.

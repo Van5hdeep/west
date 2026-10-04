@@ -1,0 +1,53 @@
+import { Outlet } from "@tanstack/react-router";
+import { useEffect, useState, type CSSProperties } from "react";
+
+import { SidebarInset, SidebarProvider, SidebarRail } from "@/components/ui/sidebar";
+
+import { AppSidebar } from "./AppSidebar";
+import { CommandPalette } from "./CommandPalette";
+import { PaletteProvider } from "./palette-context";
+import { TopBar } from "./TopBar";
+
+const KEY = "west.sidebar";
+
+/** Sidebar + top bar + palette around every app page. Expanded/collapsed state is remembered. */
+export function AppShell() {
+  const [open, setOpen] = useState(true);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(KEY) === "collapsed") setOpen(false);
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+
+  const onOpenChange = (next: boolean) => {
+    setOpen(next);
+    try {
+      localStorage.setItem(KEY, next ? "expanded" : "collapsed");
+    } catch {
+      /* storage unavailable */
+    }
+  };
+
+  return (
+    <PaletteProvider>
+      <SidebarProvider
+        open={open}
+        onOpenChange={onOpenChange}
+        style={{ "--sidebar-width": "264px", "--sidebar-width-icon": "72px" } as CSSProperties}
+      >
+        <AppSidebar />
+        <SidebarRail />
+        <SidebarInset className="min-w-0 bg-background">
+          <TopBar />
+          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
+            <Outlet />
+          </main>
+        </SidebarInset>
+        <CommandPalette />
+      </SidebarProvider>
+    </PaletteProvider>
+  );
+}

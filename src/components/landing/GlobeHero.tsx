@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { fetchCrawlerStatus } from "@/lib/api";
 
 import { FeatureChip } from "./FeatureChip";
+import { explore } from "./links";
 import type { GlobeHandle } from "./globe/GlobeCanvas";
 import { StarField } from "./StarField";
 
@@ -35,8 +36,6 @@ const sinkFor = (p: number) => 0.08 * seg(p, 0.65, 0.85);
 const dollyFor = (p: number) => 1 + 0.06 * seg(p, 0, 0.45);
 
 const BOOST_TAU = 0.13; // seconds; the scroll-velocity boost is gone after ~400 ms
-
-const EXPLORE = { to: "/search", search: { category: "Hackathons" } } as const;
 
 export function GlobeHero() {
   const reduced = useReducedMotionSafe();
@@ -204,7 +203,7 @@ export function GlobeHero() {
           subtitle="Indexed live"
           progress={chipProgress}
           drift={[-60, -30]}
-          {...EXPLORE}
+          link={explore({})}
         />
         <FeatureChip
           className="hidden sm:left-[14%] sm:top-[56%] sm:block"
@@ -213,7 +212,7 @@ export function GlobeHero() {
           subtitle="Sorted by deadline"
           progress={chipProgress}
           drift={[-70, 20]}
-          {...EXPLORE}
+          link={explore({ sort: "Closing Soon" })}
         />
         <FeatureChip
           className="hidden sm:right-[8%] sm:top-[34%] sm:block"
@@ -222,7 +221,7 @@ export function GlobeHero() {
           subtitle="Plus themes and mode"
           progress={chipProgress}
           drift={[60, -30]}
-          {...EXPLORE}
+          link={explore({ fee: "Free" })}
         />
         <FeatureChip
           className="right-4 top-[58%] sm:right-[14%]"
@@ -231,7 +230,7 @@ export function GlobeHero() {
           subtitle="Online and in person"
           progress={chipProgress}
           drift={[70, 20]}
-          {...EXPLORE}
+          link={explore({ region: "India" })}
         />
 
         <motion.div
@@ -240,7 +239,7 @@ export function GlobeHero() {
           style={isStatic ? {} : { opacity: fade }}
         >
           <Button asChild size="lg" trailingIcon={<ArrowUpRight />}>
-            <Link {...EXPLORE}>Explore hackathons</Link>
+            <Link {...explore()}>Explore hackathons</Link>
           </Button>
           <span className="text-eyebrow inline-flex items-center gap-2 text-white/60">
             Scroll <ArrowDown className="size-3.5 motion-safe:animate-bounce" />

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/privacy")({
+export const Route = createFileRoute("/_app/privacy")({
   head: () => ({
     meta: [
       { title: "Privacy — WEST" },
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/privacy")({
 
 function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-semibold sm:text-3xl">Privacy</h1>
       <div className="mt-6 space-y-5 text-[13.5px] leading-relaxed text-muted-foreground">
         <p>

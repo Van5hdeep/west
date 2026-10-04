@@ -81,7 +81,7 @@ type SceneLinkProps = {
 export function SceneLink({ label, ...target }: SceneLinkProps) {
   return (
     <Link
-      {...(target as { to: "/search" })}
+      {...(target as { to: "/explore" })}
       className="group mt-7 inline-flex items-center gap-2 text-[15px] font-medium text-signal"
     >
       {label}

@@ -56,7 +56,7 @@ export function DeadlineBadge({
 export function TechnologyTag({ label }: { label: string }) {
   return (
     <Link
-      to="/search"
+      to="/explore"
       search={{ q: label }}
       className="rounded-md border border-border bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
     >

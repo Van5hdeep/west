@@ -27,7 +27,7 @@ export function SearchBar({
       onSubmitQuery(q);
       return;
     }
-    navigate({ to: "/search", search: { q } });
+    navigate({ to: "/explore", search: { q } });
   }
 
   return (

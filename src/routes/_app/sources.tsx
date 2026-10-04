@@ -6,7 +6,7 @@ import { fetchCrawlerStatus, fetchSources, refreshIngestion } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { SourceLogo } from "@/components/west/badges";
 
-export const Route = createFileRoute("/sources")({
+export const Route = createFileRoute("/_app/sources")({
   head: () => ({
     meta: [
       { title: "Sources monitored by WEST" },
@@ -52,7 +52,7 @@ function SourcesPage() {
     : "Not crawled yet";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl">
       <h1 className="text-2xl font-semibold sm:text-3xl">Sources</h1>
       <p className="mt-1.5 max-w-2xl text-[13.5px] text-muted-foreground">
         WEST fetches only configured public listing pages. Every indexed item retains the exact

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { WestLogo } from "@/components/west/WestLogo";
 
-export const Route = createFileRoute("/about")({
+export const Route = createFileRoute("/_app/about")({
   head: () => ({
     meta: [
       { title: "About WEST — Web Event Scraping Tool" },
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/about")({
 
 function AboutPage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-3xl">
       <WestLogo className="size-10 rounded-xl" />
       <h1 className="mt-5 text-2xl font-semibold sm:text-3xl">About WEST</h1>
       <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">

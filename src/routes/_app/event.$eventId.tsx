@@ -1,4 +1,7 @@
+import { useEffect } from "react";
+
 import { closingDate } from "@/lib/event-facets";
+import { recordRecent } from "@/lib/recent-store";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -26,7 +29,7 @@ import { OrganizerAvatar } from "@/components/west/EventCard";
 import { SaveButton } from "@/components/west/SaveButton";
 import { DeadlineAlerts } from "@/components/west/DeadlineAlerts";
 
-export const Route = createFileRoute("/event/$eventId")({
+export const Route = createFileRoute("/_app/event/$eventId")({
   loader: async ({ params }) => {
     const opportunity = await fetchOpportunity(params.eventId);
     if (!opportunity) throw notFound();
@@ -60,11 +63,12 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function EventDetails() {
   const { opportunity: o } = Route.useLoaderData();
+  useEffect(() => recordRecent(o.id), [o.id]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto max-w-6xl">
       <Link
-        to="/search"
+        to="/explore"
         className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="size-3.5" /> Back to results

@@ -10,22 +10,27 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AboutRouteImport } from './routes/about'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as DiscoverRouteImport } from './routes/discover'
-import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SearchRouteImport } from './routes/search'
-import { Route as SourcesRouteImport } from './routes/sources'
-import { Route as EventEventIdRouteImport } from './routes/event.$eventId'
+import { Route as AppAboutRouteImport } from './routes/_app/about'
+import { Route as AppExploreRouteImport } from './routes/_app/explore'
+import { Route as AppHelpRouteImport } from './routes/_app/help'
+import { Route as AppPrivacyRouteImport } from './routes/_app/privacy'
+import { Route as AppRecentRouteImport } from './routes/_app/recent'
+import { Route as AppSavedRouteImport } from './routes/_app/saved'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppSourcesRouteImport } from './routes/_app/sources'
+import { Route as AppEventEventIdRouteImport } from './routes/_app/event.$eventId'
+import { Route as AppSoonFeatureRouteImport } from './routes/_app/soon.$feature'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiscoverRoute = DiscoverRouteImport.update({
@@ -33,105 +38,163 @@ const DiscoverRoute = DiscoverRouteImport.update({
   path: '/discover',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivacyRoute = PrivacyRouteImport.update({
-  id: '/privacy',
-  path: '/privacy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SavedRoute = SavedRouteImport.update({
-  id: '/saved',
-  path: '/saved',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SourcesRoute = SourcesRouteImport.update({
+const AppAboutRoute = AppAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppExploreRoute = AppExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHelpRoute = AppHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPrivacyRoute = AppPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRecentRoute = AppRecentRouteImport.update({
+  id: '/recent',
+  path: '/recent',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSavedRoute = AppSavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSourcesRoute = AppSourcesRouteImport.update({
   id: '/sources',
   path: '/sources',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
-const EventEventIdRoute = EventEventIdRouteImport.update({
+const AppEventEventIdRoute = AppEventEventIdRouteImport.update({
   id: '/event/$eventId',
   path: '/event/$eventId',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSoonFeatureRoute = AppSoonFeatureRouteImport.update({
+  id: '/soon/$feature',
+  path: '/soon/$feature',
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/discover': typeof DiscoverRoute
-  '/privacy': typeof PrivacyRoute
-  '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
-  '/sources': typeof SourcesRoute
-  '/event/$eventId': typeof EventEventIdRoute
+  '/about': typeof AppAboutRoute
+  '/explore': typeof AppExploreRoute
+  '/help': typeof AppHelpRoute
+  '/privacy': typeof AppPrivacyRoute
+  '/recent': typeof AppRecentRoute
+  '/saved': typeof AppSavedRoute
+  '/settings': typeof AppSettingsRoute
+  '/sources': typeof AppSourcesRoute
+  '/event/$eventId': typeof AppEventEventIdRoute
+  '/soon/$feature': typeof AppSoonFeatureRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
   '/discover': typeof DiscoverRoute
-  '/privacy': typeof PrivacyRoute
-  '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
-  '/sources': typeof SourcesRoute
-  '/event/$eventId': typeof EventEventIdRoute
+  '/about': typeof AppAboutRoute
+  '/explore': typeof AppExploreRoute
+  '/help': typeof AppHelpRoute
+  '/privacy': typeof AppPrivacyRoute
+  '/recent': typeof AppRecentRoute
+  '/saved': typeof AppSavedRoute
+  '/settings': typeof AppSettingsRoute
+  '/sources': typeof AppSourcesRoute
+  '/event/$eventId': typeof AppEventEventIdRoute
+  '/soon/$feature': typeof AppSoonFeatureRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/about': typeof AboutRoute
+  '/_app': typeof AppRouteWithChildren
   '/discover': typeof DiscoverRoute
-  '/privacy': typeof PrivacyRoute
-  '/saved': typeof SavedRoute
   '/search': typeof SearchRoute
-  '/sources': typeof SourcesRoute
-  '/event/$eventId': typeof EventEventIdRoute
+  '/_app/about': typeof AppAboutRoute
+  '/_app/explore': typeof AppExploreRoute
+  '/_app/help': typeof AppHelpRoute
+  '/_app/privacy': typeof AppPrivacyRoute
+  '/_app/recent': typeof AppRecentRoute
+  '/_app/saved': typeof AppSavedRoute
+  '/_app/settings': typeof AppSettingsRoute
+  '/_app/sources': typeof AppSourcesRoute
+  '/_app/event/$eventId': typeof AppEventEventIdRoute
+  '/_app/soon/$feature': typeof AppSoonFeatureRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/about'
     | '/discover'
-    | '/privacy'
-    | '/saved'
     | '/search'
+    | '/about'
+    | '/explore'
+    | '/help'
+    | '/privacy'
+    | '/recent'
+    | '/saved'
+    | '/settings'
     | '/sources'
     | '/event/$eventId'
+    | '/soon/$feature'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/about'
     | '/discover'
-    | '/privacy'
-    | '/saved'
     | '/search'
+    | '/about'
+    | '/explore'
+    | '/help'
+    | '/privacy'
+    | '/recent'
+    | '/saved'
+    | '/settings'
     | '/sources'
     | '/event/$eventId'
+    | '/soon/$feature'
   id:
     | '__root__'
     | '/'
-    | '/about'
+    | '/_app'
     | '/discover'
-    | '/privacy'
-    | '/saved'
     | '/search'
-    | '/sources'
-    | '/event/$eventId'
+    | '/_app/about'
+    | '/_app/explore'
+    | '/_app/help'
+    | '/_app/privacy'
+    | '/_app/recent'
+    | '/_app/saved'
+    | '/_app/settings'
+    | '/_app/sources'
+    | '/_app/event/$eventId'
+    | '/_app/soon/$feature'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
+  AppRoute: typeof AppRouteWithChildren
   DiscoverRoute: typeof DiscoverRoute
-  PrivacyRoute: typeof PrivacyRoute
-  SavedRoute: typeof SavedRoute
   SearchRoute: typeof SearchRoute
-  SourcesRoute: typeof SourcesRoute
-  EventEventIdRoute: typeof EventEventIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -143,11 +206,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/discover': {
@@ -157,20 +220,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiscoverRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/privacy': {
-      id: '/privacy'
-      path: '/privacy'
-      fullPath: '/privacy'
-      preLoaderRoute: typeof PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/saved': {
-      id: '/saved'
-      path: '/saved'
-      fullPath: '/saved'
-      preLoaderRoute: typeof SavedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/search': {
       id: '/search'
       path: '/search'
@@ -178,32 +227,112 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sources': {
-      id: '/sources'
+    '/_app/about': {
+      id: '/_app/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AppAboutRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/explore': {
+      id: '/_app/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof AppExploreRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/help': {
+      id: '/_app/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof AppHelpRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/privacy': {
+      id: '/_app/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof AppPrivacyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/recent': {
+      id: '/_app/recent'
+      path: '/recent'
+      fullPath: '/recent'
+      preLoaderRoute: typeof AppRecentRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/saved': {
+      id: '/_app/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof AppSavedRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sources': {
+      id: '/_app/sources'
       path: '/sources'
       fullPath: '/sources'
-      preLoaderRoute: typeof SourcesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppSourcesRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/event/$eventId': {
-      id: '/event/$eventId'
+    '/_app/event/$eventId': {
+      id: '/_app/event/$eventId'
       path: '/event/$eventId'
       fullPath: '/event/$eventId'
-      preLoaderRoute: typeof EventEventIdRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppEventEventIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/soon/$feature': {
+      id: '/_app/soon/$feature'
+      path: '/soon/$feature'
+      fullPath: '/soon/$feature'
+      preLoaderRoute: typeof AppSoonFeatureRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
 
+interface AppRouteChildren {
+  AppAboutRoute: typeof AppAboutRoute
+  AppExploreRoute: typeof AppExploreRoute
+  AppHelpRoute: typeof AppHelpRoute
+  AppPrivacyRoute: typeof AppPrivacyRoute
+  AppRecentRoute: typeof AppRecentRoute
+  AppSavedRoute: typeof AppSavedRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppSourcesRoute: typeof AppSourcesRoute
+  AppEventEventIdRoute: typeof AppEventEventIdRoute
+  AppSoonFeatureRoute: typeof AppSoonFeatureRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAboutRoute: AppAboutRoute,
+  AppExploreRoute: AppExploreRoute,
+  AppHelpRoute: AppHelpRoute,
+  AppPrivacyRoute: AppPrivacyRoute,
+  AppRecentRoute: AppRecentRoute,
+  AppSavedRoute: AppSavedRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppSourcesRoute: AppSourcesRoute,
+  AppEventEventIdRoute: AppEventEventIdRoute,
+  AppSoonFeatureRoute: AppSoonFeatureRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
+  AppRoute: AppRouteWithChildren,
   DiscoverRoute: DiscoverRoute,
-  PrivacyRoute: PrivacyRoute,
-  SavedRoute: SavedRoute,
   SearchRoute: SearchRoute,
-  SourcesRoute: SourcesRoute,
-  EventEventIdRoute: EventEventIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

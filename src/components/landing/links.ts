@@ -1,7 +1,4 @@
-/**
- * Where landing links point. Phase 4 swaps these to the `/explore` route with real filter params;
- * until then every link lands on the existing hackathon search.
- */
+/** Where landing links point: the Explore page with the matching filters pre-applied. */
 export type ExploreParams = {
   sort?: "Closing Soon";
   region?: "India" | "Outside India" | "Online";
@@ -9,6 +6,6 @@ export type ExploreParams = {
   themes?: string;
 };
 
-export function explore(_params?: ExploreParams) {
-  return { to: "/search", search: { category: "Hackathons" } } as const;
+export function explore(params: ExploreParams = {}) {
+  return { to: "/explore", search: params } as const;
 }
