@@ -62,10 +62,10 @@ export function TrendingBanner({ events }: { events: Opportunity[] }) {
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${events.length}`}
-              className="relative h-[420px] min-w-0 shrink-0 grow-0 basis-full sm:h-[320px]"
+              className="relative h-[460px] min-w-0 shrink-0 grow-0 basis-full sm:h-[320px]"
             >
               <IridescentBackdrop seed={event.id} className="absolute inset-0" />
-              <div className="relative flex h-full flex-col justify-between gap-4 p-6 sm:p-10">
+              <div className="relative flex h-full flex-col justify-between gap-4 p-6 pb-[72px] sm:p-10">
                 <div className="flex items-start justify-between gap-4">
                   <p className="text-eyebrow text-foreground/80">Trending · {event.source}</p>
                   <SaveButton id={event.id} size="icon" />
@@ -116,7 +116,7 @@ export function TrendingBanner({ events }: { events: Opportunity[] }) {
                 aria-selected={i === index}
                 aria-label={`Go to slide ${i + 1}`}
                 onClick={() => api?.scrollTo(i)}
-                className="group inline-flex size-4 cursor-pointer items-center justify-center"
+                className="group inline-flex size-6 cursor-pointer items-center justify-center"
               >
                 <span
                   className={cn(

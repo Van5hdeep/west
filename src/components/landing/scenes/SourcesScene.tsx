@@ -1,7 +1,7 @@
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { useMemo } from "react";
 
-import { SourceLogo } from "@/components/west/badges";
+import { SourceLogo } from "@/components/west/SourceLogo";
 import { cn } from "@/lib/utils";
 import type { SourceStatus } from "@/server/ingestion/types";
 
@@ -236,6 +236,7 @@ function OrbitBadge({
           <span className="font-mono text-[11px] text-muted-foreground">{badge.count}</span>
         )}
         <span
+          role="img"
           aria-label={`status ${badge.state}`}
           className={cn("size-1.5 rounded-full", HEALTH[badge.state] ?? "bg-muted-foreground")}
         />

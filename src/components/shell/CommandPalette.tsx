@@ -213,7 +213,7 @@ export function CommandPalette() {
                     <FileText className="size-4 text-muted-foreground" />
                     {page.label}
                     {page.soon && (
-                      <span className="ml-auto text-[11px] font-medium text-iris-2">Soon</span>
+                      <span className="ml-auto text-[11px] font-medium text-foreground">Soon</span>
                     )}
                   </CommandItem>
                 ))}

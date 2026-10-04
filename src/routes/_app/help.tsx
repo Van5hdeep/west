@@ -166,7 +166,7 @@ function HelpPage() {
                 <h2 className="font-display text-[22px] font-normal tracking-[-0.02em]">
                   {topic.title}
                   {topic.soon && (
-                    <span className="ml-3 rounded-full bg-iris-2/20 px-2 py-0.5 align-middle font-sans text-[11px] font-medium text-iris-2">
+                    <span className="ml-3 rounded-full bg-iris-2/20 px-2 py-0.5 align-middle font-sans text-[11px] font-medium text-foreground">
                       Soon
                     </span>
                   )}
@@ -258,7 +258,7 @@ function ContactCard({ icon, title, body, soon, to, params }: ContactCardProps) 
       <span className="flex items-center gap-2 text-[15px] font-semibold">
         {title}
         {soon && (
-          <span className="rounded-full bg-iris-2/20 px-2 py-0.5 text-[11px] font-medium text-iris-2">
+          <span className="rounded-full bg-iris-2/20 px-2 py-0.5 text-[11px] font-medium text-foreground">
             Soon
           </span>
         )}

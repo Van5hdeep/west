@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Globe, MapPin, Trophy } from "lucide-react";
 
-import { SourceLogo } from "@/components/west/badges";
+import { SourceLogo } from "@/components/west/SourceLogo";
 import { SaveButton } from "@/components/west/SaveButton";
 import type { Opportunity } from "@/data/opportunities";
 import { cn } from "@/lib/utils";
@@ -106,7 +106,7 @@ export function EventCard({ event }: { event: Opportunity }) {
           <Link
             to="/event/$eventId"
             params={{ eventId: event.id }}
-            className="after:absolute after:inset-0"
+            className="block min-h-6 after:absolute after:inset-0"
           >
             {event.name}
           </Link>

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { ExternalLink, RefreshCw } from "lucide-react";
 
-import { SourceLogo } from "@/components/west/badges";
+import { SourceLogo } from "@/components/west/SourceLogo";
 import { Button } from "@/components/ui/button";
 import {
   Table,

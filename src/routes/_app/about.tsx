@@ -6,7 +6,7 @@ import { useMemo } from "react";
 
 import { Pipeline } from "@/components/about/Pipeline";
 import { Reveal } from "@/components/motion/Reveal";
-import { SourceLogo } from "@/components/west/badges";
+import { SourceLogo } from "@/components/west/SourceLogo";
 import { fetchCrawlerStatus, fetchSources, searchOpportunities } from "@/lib/api";
 import { filterOpportunities } from "@/lib/opportunities";
 

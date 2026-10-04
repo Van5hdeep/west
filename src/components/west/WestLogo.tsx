@@ -61,18 +61,3 @@ export function WestLogo({ className, sweeping = false }: Props) {
     </span>
   );
 }
-
-export function WestWordmark({ compact = false }: { compact?: boolean }) {
-  return (
-    <span className="flex items-center">
-      <img
-        src="/west-logo.png"
-        alt="WEST"
-        className={cn(
-          "west-logo-wordmark h-10 w-auto max-w-40 object-contain object-left",
-          compact && "h-8 max-w-32",
-        )}
-      />
-    </span>
-  );
-}

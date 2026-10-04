@@ -13,7 +13,7 @@ const PLANNED = [
 export function AccountTab() {
   return (
     <div className="max-w-[640px] rounded-lg border border-border bg-card p-6">
-      <span className="inline-flex size-11 items-center justify-center rounded-full bg-iris-2/20 text-iris-2">
+      <span className="inline-flex size-11 items-center justify-center rounded-full bg-iris-2/20 text-foreground">
         <Lock className="size-5" />
       </span>
       <h2 className="mt-4 font-display text-[22px] font-normal tracking-[-0.02em]">

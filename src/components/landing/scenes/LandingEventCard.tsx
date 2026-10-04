@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Gift, MapPin } from "lucide-react";
 
-import { SourceLogo } from "@/components/west/badges";
+import { SourceLogo } from "@/components/west/SourceLogo";
 import type { Opportunity } from "@/data/opportunities";
 import { closingDate } from "@/lib/event-facets";
 import { cn } from "@/lib/utils";

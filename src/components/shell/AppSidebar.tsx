@@ -33,7 +33,7 @@ const ACTIVE =
 
 function SoonBadge() {
   return (
-    <span className="ml-auto rounded-full bg-iris-2/20 px-2 py-0.5 text-[11px] font-medium text-iris-2 group-data-[collapsible=icon]:hidden">
+    <span className="ml-auto rounded-full bg-iris-2/20 px-2 py-0.5 text-[11px] font-medium text-foreground group-data-[collapsible=icon]:hidden">
       Soon
     </span>
   );
@@ -52,7 +52,7 @@ function useLocationForNav() {
 function NavLink({ item, active, count }: { item: NavItem; active: boolean; count?: number }) {
   const { setOpenMobile } = useSidebar();
   const close = () => setOpenMobile(false);
-  const className = cn(ACTIVE, item.soon && "text-muted-foreground/80");
+  const className = cn(ACTIVE, item.soon && "text-muted-foreground");
 
   const content = (
     <>

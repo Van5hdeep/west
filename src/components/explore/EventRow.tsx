@@ -20,7 +20,7 @@ export function EventRow({ event }: { event: Opportunity }) {
           <Link
             to="/event/$eventId"
             params={{ eventId: event.id }}
-            className="after:absolute after:inset-0"
+            className="block min-h-6 truncate after:absolute after:inset-0"
           >
             {event.name}
           </Link>

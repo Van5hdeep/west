@@ -39,11 +39,21 @@ export function AppShell() {
         className="west-app"
         style={{ "--sidebar-width": "264px", "--sidebar-width-icon": "72px" } as CSSProperties}
       >
+        <a
+          href="#main"
+          className="sr-only z-[100] rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
         <AppSidebar />
         <SidebarRail />
         <SidebarInset className="min-w-0 bg-background">
           <TopBar />
-          <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
+          <main
+            id="main"
+            tabIndex={-1}
+            className="mx-auto outline-none w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-8 sm:py-8"
+          >
             <Outlet />
           </main>
         </SidebarInset>

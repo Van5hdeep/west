@@ -5,18 +5,20 @@ import { LandingPage } from "@/components/landing/LandingPage";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "WEST — Find your next opportunity" },
+      { title: "WEST — Every open hackathon, one index" },
       {
         name: "description",
         content:
-          "WEST is a calmer way to discover open hackathons, developer events, competitions and open-source programs.",
+          "WEST keeps one index of every open hackathon from platforms and company pages, merged and ordered by when registration closes.",
       },
-      { property: "og:title", content: "WEST — Find your next opportunity" },
+      { property: "og:title", content: "WEST — Every open hackathon, one index" },
       {
         property: "og:description",
-        content: "Open registrations, in one focused opportunity index.",
+        content: "Open hackathons from across the web, closing soonest first.",
       },
     ],
+    // The poster is the LCP image: start fetching it before the page script runs.
+    links: [{ rel: "preload", as: "image", href: "/globe/poster.webp", type: "image/webp" }],
   }),
   component: LandingPage,
 });

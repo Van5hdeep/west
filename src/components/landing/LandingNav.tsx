@@ -32,6 +32,12 @@ export function LandingNav() {
         scrolled ? "glass border-x-0 border-t-0 !bg-background/60" : "border-b border-transparent",
       )}
     >
+      <a
+        href="#how"
+        className="sr-only z-[100] rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-8">
         <Link to="/" aria-label="WEST home" className="shrink-0 text-white">
           <WestWordmark className="w-24" />

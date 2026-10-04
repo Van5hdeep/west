@@ -13,7 +13,7 @@ export function ComingSoon({ feature }: { feature: string }) {
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-[520px] flex-col items-center justify-center px-4 py-16 text-center">
-      <span className="inline-flex size-14 items-center justify-center rounded-full bg-iris-2/20 text-iris-2 [&_svg]:size-6">
+      <span className="inline-flex size-14 items-center justify-center rounded-full bg-iris-2/20 text-foreground [&_svg]:size-6">
         <Icon />
       </span>
       <h1 className="mt-6 font-display text-[28px] font-normal leading-tight tracking-[-0.03em]">

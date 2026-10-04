@@ -50,7 +50,7 @@ export function useSavedToast(delay = 600) {
 
 export function SoonPill() {
   return (
-    <span className="ml-2 rounded-full bg-iris-2/20 px-2 py-0.5 align-middle text-[11px] font-medium text-iris-2">
+    <span className="ml-2 rounded-full bg-iris-2/20 px-2 py-0.5 align-middle text-[11px] font-medium text-foreground">
       Soon
     </span>
   );

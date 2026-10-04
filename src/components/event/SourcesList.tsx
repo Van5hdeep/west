@@ -1,7 +1,7 @@
 import { formatDistanceToNow } from "date-fns";
 import { ExternalLink, ShieldCheck } from "lucide-react";
 
-import { SourceLogo } from "@/components/west/badges";
+import { SourceLogo } from "@/components/west/SourceLogo";
 import type { Opportunity } from "@/data/opportunities";
 import { useNow } from "@/lib/use-now";
 

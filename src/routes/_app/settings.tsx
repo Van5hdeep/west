@@ -84,7 +84,7 @@ function SettingsPage() {
             >
               {item.label}
               {"soon" in item && (
-                <span className="ml-2 rounded-full bg-iris-2/20 px-1.5 py-0.5 text-[10px] font-medium text-iris-2">
+                <span className="ml-2 rounded-full bg-iris-2/20 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
                   Soon
                 </span>
               )}
