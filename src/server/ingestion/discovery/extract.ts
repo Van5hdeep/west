@@ -1,3 +1,5 @@
+import { feeFromText } from "../../../lib/event-facets";
+
 import { extractJsonLdEvents, textFromHtml } from "../html";
 import type { DiscoveredEvent } from "../types";
 
@@ -200,6 +202,7 @@ export function classifyPage(
       startDate,
       endDate,
       registrationDeadline: deadline,
+      fee: ((fee) => (fee === "Unknown" ? undefined : fee))(feeFromText(text)),
       location: jsonLd?.location,
       mode:
         jsonLd?.mode ??

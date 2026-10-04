@@ -41,10 +41,10 @@ export const Route = createFileRoute("/discover")({
 
 function Home() {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
-  const [sort, setSort] = useState<SortOption>("Recommended");
+  const [sort, setSort] = useState<SortOption>("Closing Soon");
   const eventsQuery = useQuery({
     queryKey: ["opportunities", "all"],
-    queryFn: () => searchOpportunities({ perPage: 100, sort: "Newest" }),
+    queryFn: () => searchOpportunities({ perPage: 2000 }),
     staleTime: 5 * 60 * 1000,
   });
   const crawlerQuery = useQuery({

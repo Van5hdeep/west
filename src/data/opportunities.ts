@@ -37,6 +37,12 @@ export type Opportunity = {
   mode: Mode;
   location: string;
   city: string;
+  /** Country name when known ("India", "United States"). */
+  country?: string | undefined;
+  /** Whether registration costs money; older rows may lack it. */
+  fee?: "Free" | "Paid" | "Unknown" | undefined;
+  /** Hackathon themes used by the "Hackathon type" filter. */
+  themes?: string[] | undefined;
   registrationDeadline?: string | undefined;
   startDate?: string | undefined;
   endDate?: string | undefined;
@@ -107,5 +113,6 @@ export const FILTER_OPTIONS = {
   rewards: ["Any", "Has prize pool", "Stipend / paid", "Swag & certificates"],
 };
 
-export const SORT_OPTIONS = ["Recommended", "Deadline Soon", "Newest", "Most Popular"] as const;
+/** "Closing Soon" orders by registration deadline (else end date), soonest first. */
+export const SORT_OPTIONS = ["Closing Soon", "Newest", "Biggest Prize"] as const;
 export type SortOption = (typeof SORT_OPTIONS)[number];

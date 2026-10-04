@@ -44,6 +44,8 @@ export type DiscoveredEvent = {
   registrationDeadline?: string | undefined;
   location?: string | undefined;
   city?: string | undefined;
+  country?: string | undefined;
+  fee?: "Free" | "Paid" | undefined;
   mode?: Opportunity["mode"] | undefined;
   technologies?: string[] | undefined;
   eligibility?: string[] | undefined;
@@ -83,6 +85,8 @@ export type CrawlSource = {
    * pages.
    */
   allowExternalEventUrls?: boolean | undefined;
+  /** Fee for events that do not state one (platforms that are free by policy). */
+  defaultFee?: "Free" | "Paid" | undefined;
   parse: (html: string, listingUrl: string) => DiscoveredEvent[];
   /** Replaces fetch-and-parse for sources that gather events themselves. */
   collect?: (() => Promise<DiscoveredEvent[]>) | undefined;

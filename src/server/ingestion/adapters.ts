@@ -5,6 +5,8 @@ import {
   textFromHtml,
   uniqueEvents,
 } from "./html";
+import { countryFromCode } from "../../lib/event-facets";
+
 import type { DiscoveredEvent } from "./types";
 
 type UnstopOpportunity = {
@@ -15,6 +17,7 @@ type UnstopOpportunity = {
   region?: unknown;
   end_date?: unknown;
   organisation?: { name?: unknown } | undefined;
+  isPaid?: unknown;
   address_with_country_logo?:
     { address?: unknown; city?: unknown; country?: { name?: unknown } } | undefined;
   workfunction?: { name?: unknown }[] | undefined;
@@ -76,6 +79,8 @@ function parseUnstopEvents(body: string): DiscoveredEvent[] {
           registrationDeadline: isoDate(record.regnRequirements?.end_regn_dt),
           location: locationParts.join(", ") || undefined,
           city: string(location?.city),
+          country: string(location?.country?.name),
+          fee: record.isPaid === true ? "Paid" : record.isPaid === false ? "Free" : undefined,
           mode:
             record.region === "offline"
               ? "Offline"
@@ -235,6 +240,7 @@ type DevfolioHackathon = {
   ends_at?: unknown;
   is_online?: unknown;
   city?: unknown;
+  country?: unknown;
   location?: unknown;
   private?: unknown;
   themes?: { name?: unknown }[] | undefined;
@@ -260,6 +266,7 @@ function parseDevfolioEvents(body: string): DiscoveredEvent[] {
           registrationDeadline: isoDate(item.hackathon_setting?.reg_ends_at),
           location: online ? "Online" : string(item.location),
           city: online ? undefined : string(item.city),
+          country: online ? undefined : string(item.country),
           mode: online ? "Online" : "Offline",
           technologies: names(item.themes),
         } satisfies DiscoveredEvent,
@@ -317,7 +324,7 @@ type MlhEvent = {
   location?: unknown;
   formatType?: unknown;
   websiteUrl?: unknown;
-  venueAddress?: { city?: unknown } | undefined;
+  venueAddress?: { city?: unknown; country?: unknown } | undefined;
 };
 
 /** MLH renders an Inertia app; its season data is embedded as page props. */
@@ -343,6 +350,7 @@ function parseMlhEvents(html: string, listingUrl: string): DiscoveredEvent[] {
           endDate: isoDate(item.endsAt),
           location: online ? "Online" : location,
           city: online ? undefined : string(item.venueAddress?.city),
+          country: online ? undefined : countryFromCode(string(item.venueAddress?.country)),
           mode: online ? "Online" : format.startsWith("hybrid") ? "Hybrid" : "Offline",
         } satisfies DiscoveredEvent,
       ];

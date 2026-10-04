@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { SORT_OPTIONS } from "@/data/opportunities";
+
 import {
   filterOpportunities,
   getOpportunity,
@@ -21,9 +23,13 @@ const querySchema = z.object({
   mode: z.array(z.string()).optional(),
   date: z.string().optional(),
   rewards: z.string().optional(),
-  sort: z.enum(["Recommended", "Deadline Soon", "Newest", "Most Popular"]).optional(),
+  region: z.array(z.string()).optional(),
+  fee: z.array(z.string()).optional(),
+  themes: z.array(z.string()).optional(),
+  sort: z.enum(SORT_OPTIONS).optional(),
   page: z.number().int().positive().optional(),
-  perPage: z.number().int().positive().max(100).optional(),
+  // Pages filter client-side, so they request the whole (small) index.
+  perPage: z.number().int().positive().max(2000).optional(),
 });
 
 export const searchEvents = createServerFn({ method: "GET" })

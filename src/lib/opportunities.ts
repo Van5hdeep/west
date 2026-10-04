@@ -1,4 +1,5 @@
 import { type Category, type Opportunity, type SortOption } from "@/data/opportunities";
+import { closingDate, isExpired, matchesLocationScope, todayIso } from "@/lib/event-facets";
 
 /* ---------------------------------------------------------------------------
  * Dates & deadlines
@@ -76,7 +77,7 @@ export function formatRange(startIso: string | undefined, endIso: string | undef
 }
 
 export function registrationBucket(o: Opportunity, now = new Date()) {
-  const s = deadlineStatus(o.registrationDeadline, now);
+  const s = deadlineStatus(closingDate(o), now);
   if (!s.isOpen) return daysUntil(o.endDate, now) < 0 ? "Completed" : "Closed";
   if (s.days <= 7) return "Closing Soon";
   if (daysUntil(o.startDate, now) > 30) return "Upcoming";
@@ -98,6 +99,12 @@ export type OpportunityQuery = {
   mode?: string[] | undefined;
   date?: string | undefined;
   rewards?: string | undefined;
+  /** "India", "Outside India", "Online". */
+  region?: string[] | undefined;
+  /** "Free", "Paid". */
+  fee?: string[] | undefined;
+  /** Hackathon themes, e.g. "AI / ML". */
+  themes?: string[] | undefined;
   sort?: SortOption | undefined;
 };
 
@@ -155,8 +162,16 @@ export function filterOpportunities(
   items: Opportunity[],
   now = new Date(),
 ) {
+  const today = todayIso(now);
   const results = items.filter((o) => {
+    // Expired listings never show, even from a cached response.
+    if (isExpired(o, today)) return false;
     if (query.q && !matchesText(o, query.q)) return false;
+    if (has(query.region) && !query.region!.some((scope) => matchesLocationScope(o, scope)))
+      return false;
+    if (has(query.fee) && !query.fee!.includes(o.fee ?? "Unknown")) return false;
+    if (has(query.themes) && !query.themes!.some((theme) => (o.themes ?? []).includes(theme)))
+      return false;
     if (query.category && query.category !== "All" && o.category !== query.category) return false;
     if (has(query.eventType) && !query.eventType!.includes(o.eventType)) return false;
     if (has(query.mode) && !query.mode!.includes(o.mode)) return false;
@@ -180,7 +195,7 @@ export function filterOpportunities(
     return true;
   });
 
-  return sortOpportunities(results, query.sort ?? "Recommended", now);
+  return sortOpportunities(results, query.sort ?? "Closing Soon", now);
 }
 
 export function sortOpportunities(
@@ -190,21 +205,32 @@ export function sortOpportunities(
 ): Opportunity[] {
   const copy = [...items];
   switch (sort) {
-    case "Deadline Soon":
-      return copy.sort((a, b) => {
-        const da = daysUntil(a.registrationDeadline, now);
-        const db = daysUntil(b.registrationDeadline, now);
-        if (da < 0 && db >= 0) return 1;
-        if (db < 0 && da >= 0) return -1;
-        return da - db;
-      });
     case "Newest":
       return copy.sort((a, b) => a.indexedMinutesAgo - b.indexedMinutesAgo);
-    case "Most Popular":
-      return copy.sort((a, b) => b.saves - a.saves);
+    case "Biggest Prize":
+      return copy.sort((a, b) => prizeValueUsd(b) - prizeValueUsd(a));
     default:
-      return copy.sort((a, b) => b.match - a.match);
+      // Closing soonest first; listings without any date go last.
+      return copy.sort((a, b) => daysUntil(closingDate(a), now) - daysUntil(closingDate(b), now));
   }
+}
+
+/** Rough prize size in USD for ordering ("₹1,00,000" or "$138,000"). */
+export function prizeValueUsd(o: Opportunity) {
+  const match = /([$₹€£])\s?([\d,]+(?:\.\d+)?)\s*(k|lakh|lakhs|crore|cr)?/i.exec(o.prize ?? "");
+  if (!match) return 0;
+  const unit = (match[3] ?? "").toLowerCase();
+  const scale =
+    unit === "k"
+      ? 1e3
+      : unit.startsWith("lakh")
+        ? 1e5
+        : unit === "crore" || unit === "cr"
+          ? 1e7
+          : 1;
+  const amount = Number(match[2]!.replace(/,/g, "")) * scale;
+  const toUsd: Record<string, number> = { $: 1, "₹": 1 / 85, "€": 1.1, "£": 1.3 };
+  return amount * (toUsd[match[1]!] ?? 1);
 }
 
 export function getOpportunity(id: string, items: Opportunity[]) {
@@ -222,7 +248,7 @@ export function recommendedOpportunities(items: Opportunity[]) {
   const matched = items.filter((o) =>
     o.technologies.some((t) => ["AI", "Open Source", "Web Development", "GenAI"].includes(t)),
   );
-  return sortOpportunities(matched.length > 0 ? matched : items, "Recommended").slice(0, 3);
+  return sortOpportunities(matched.length > 0 ? matched : items, "Closing Soon").slice(0, 3);
 }
 
 export function formatSaves(n: number) {

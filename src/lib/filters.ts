@@ -7,6 +7,12 @@ export type Filters = {
   mode: string[];
   date: string;
   rewards: string;
+  /** "India", "Outside India", "Online". */
+  region: string[];
+  /** "Free", "Paid". */
+  fee: string[];
+  /** Hackathon themes. */
+  themes: string[];
 };
 
 export const EMPTY_FILTERS: Filters = {
@@ -18,6 +24,9 @@ export const EMPTY_FILTERS: Filters = {
   mode: [],
   date: "Any time",
   rewards: "Any",
+  region: [],
+  fee: [],
+  themes: [],
 };
 
 export function toggleValue(list: string[], value: string) {
@@ -32,6 +41,9 @@ export function activeFilterCount(f: Filters) {
     f.eligibility.length +
     f.registration.length +
     f.mode.length +
+    f.region.length +
+    f.fee.length +
+    f.themes.length +
     (f.date !== "Any time" ? 1 : 0) +
     (f.rewards !== "Any" ? 1 : 0)
   );

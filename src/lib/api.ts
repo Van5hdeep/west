@@ -53,7 +53,7 @@ export async function fetchCrawlerStatus(): Promise<CrawlerStats> {
 }
 
 export async function fetchSavedOpportunities(ids: string[]) {
-  const response = await searchOpportunities({ perPage: 100 });
+  const response = await searchOpportunities({ perPage: 2000 });
   return response.results.filter((opportunity) => ids.includes(opportunity.id));
 }
 

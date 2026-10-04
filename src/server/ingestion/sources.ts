@@ -19,6 +19,8 @@ export type SourceDefinition = {
   adapter: AdapterKey;
   allowedHosts: string[];
   allowExternalEventUrls?: boolean;
+  /** Fee for listings that do not state one, when the platform is free to join. */
+  defaultFee?: "Free" | "Paid";
   enabled?: boolean;
 };
 
@@ -38,6 +40,7 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
   },
   {
     id: "devfolio",
+    defaultFee: "Free",
     name: "Devfolio",
     listingUrl: "https://devfolio.co/hackathons",
     discovery: {
@@ -63,6 +66,7 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
   },
   {
     id: "devpost",
+    defaultFee: "Free",
     name: "Devpost",
     listingUrl: "https://devpost.com/hackathons",
     discovery: {
@@ -90,6 +94,7 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
   },
   {
     id: "mlh",
+    defaultFee: "Free",
     name: "MLH",
     listingUrl: "https://www.mlh.com/seasons/2027/events",
     kind: "Official student hackathon league",
@@ -99,6 +104,7 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
   },
   {
     id: "lablab",
+    defaultFee: "Free",
     name: "lablab.ai",
     listingUrl: "https://lablab.ai/ai-hackathons",
     kind: "AI hackathons, often company-sponsored",

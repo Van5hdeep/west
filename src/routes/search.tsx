@@ -51,7 +51,7 @@ function SearchPage() {
   const { q, category } = Route.useSearch();
   const navigate = useNavigate();
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
-  const [sort, setSort] = useState<SortOption>("Recommended");
+  const [sort, setSort] = useState<SortOption>("Closing Soon");
   const [page, setPage] = useState(1);
   const [mobileFilters, setMobileFilters] = useState(false);
 
@@ -61,7 +61,7 @@ function SearchPage() {
 
   const eventsQuery = useQuery({
     queryKey: ["opportunities", "all"],
-    queryFn: () => searchOpportunities({ perPage: 100, sort: "Newest" }),
+    queryFn: () => searchOpportunities({ perPage: 2000 }),
     staleTime: 5 * 60 * 1000,
   });
   const loading = eventsQuery.isLoading;

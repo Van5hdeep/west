@@ -1,5 +1,7 @@
 import type { Opportunity } from "@/data/opportunities";
 
+import { closingDate, deriveThemes, inferCountry, isExpired } from "../../lib/event-facets";
+import { mergeDuplicates } from "./dedupe";
 import { uniqueEvents } from "./html";
 import { CRAWL_SOURCES } from "./sources";
 import {
@@ -160,6 +162,15 @@ function normalizeEvent(event: DiscoveredEvent, source: CrawlSource, checkedAt: 
     mode: event.mode ?? "Unspecified",
     location,
     city: event.city ?? location,
+    // Listings on India-focused platforms without a stated country (mostly
+    // online events run by Indian colleges and companies) count as India.
+    country:
+      inferCountry(event.location ?? event.city, event.country) ??
+      (source.region === "india" ? "India" : undefined),
+    fee: event.fee ?? source.defaultFee ?? "Unknown",
+    themes: deriveThemes(
+      [event.title, event.description ?? "", ...(event.technologies ?? [])].join(" "),
+    ),
     registrationDeadline: event.registrationDeadline,
     startDate: eventDate,
     endDate: event.endDate ?? eventDate,
@@ -187,14 +198,12 @@ function normalizeEvent(event: DiscoveredEvent, source: CrawlSource, checkedAt: 
   };
 }
 
+/** Open until its closing date (deadline, else end date, else start date). */
 function isRegistrationOpen(
-  event: Pick<DiscoveredEvent, "registrationDeadline" | "endDate">,
+  event: Pick<DiscoveredEvent, "registrationDeadline" | "endDate" | "startDate">,
   today: string,
 ) {
-  return (
-    (!event.registrationDeadline || event.registrationDeadline >= today) &&
-    (!event.endDate || event.endDate >= today)
-  );
+  return !isExpired(event, today);
 }
 
 async function fetchPage(source: CrawlSource, page: number) {
@@ -319,16 +328,13 @@ export async function refreshIngestion({ database, includeNodeOnly }: IngestionO
         ? sourceStatus(source, checkedAt, result.value.length)
         : sourceStatus(source, checkedAt, 0, result.reason);
     });
-    const opportunities = results
-      .flatMap((result, index) => {
+    const opportunities = mergeDuplicates(
+      results.flatMap((result, index) => {
         if (result.status !== "fulfilled") return [];
         const source = crawled[index]!;
         return result.value.map((event) => normalizeEvent(event, source, checkedAt));
-      })
-      .filter(
-        (event, index, all) =>
-          all.findIndex((candidate) => candidate.sourceUrl === event.sourceUrl) === index,
-      );
+      }),
+    ).sort((a, b) => (closingDate(a) ?? "9999").localeCompare(closingDate(b) ?? "9999"));
 
     const stats = buildStats(sources, opportunities, checkedAt);
     if (resolvedDatabase) stats.persistence = "persistent";

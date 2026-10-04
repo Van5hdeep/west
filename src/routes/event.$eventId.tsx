@@ -1,3 +1,4 @@
+import { closingDate } from "@/lib/event-facets";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -76,7 +77,7 @@ function EventDetails() {
             <div className="flex flex-wrap items-center gap-2">
               <EventBadge>{o.eventType}</EventBadge>
               <ModeBadge mode={o.mode} />
-              <DeadlineBadge deadline={o.registrationDeadline} />
+              <DeadlineBadge deadline={closingDate(o)} />
             </div>
             <h1 className="mt-3 text-2xl font-semibold leading-tight sm:text-3xl">{o.name}</h1>
             <p className="mt-1.5 text-[14px] text-muted-foreground">
@@ -108,12 +109,17 @@ function EventDetails() {
             {
               icon: <Globe className="size-3.5" />,
               label: "Registration deadline",
-              value: formatDate(o.registrationDeadline),
+              value: formatDate(closingDate(o)),
             },
             {
               icon: <Trophy className="size-3.5" />,
               label: "Prize / rewards",
               value: o.prize ?? "No cash prize",
+            },
+            {
+              icon: <Globe className="size-3.5" />,
+              label: "Registration fee",
+              value: o.fee === "Free" ? "Free" : o.fee === "Paid" ? "Paid" : "Not stated",
             },
           ].map((row) => (
             <div key={row.label}>
