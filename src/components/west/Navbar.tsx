@@ -23,7 +23,7 @@ const iconBtn =
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [alertsOpen, setAlertsOpen] = useState(false);
-  const { theme, toggle } = useTheme();
+  const { resolved, toggle } = useTheme();
   const { savedIds } = useSaved();
 
   return (
@@ -125,8 +125,8 @@ export function Navbar() {
               onClick={toggle}
               className="inline-flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent"
             >
-              {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
-              {theme === "dark" ? "Light mode" : "Dark mode"}
+              {resolved === "night" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+              {resolved === "night" ? "Light mode" : "Dark mode"}
             </button>
           </div>
         </div>

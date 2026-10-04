@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SavedProvider } from "@/lib/saved-store";
+import { ThemeProvider, THEME_INIT_SCRIPT } from "@/lib/theme";
 import { Navbar } from "@/components/west/Navbar";
 import { Footer } from "@/components/west/Footer";
 
@@ -96,7 +97,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;600;700&family=Product+Sans&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
@@ -109,8 +110,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
@@ -128,16 +130,18 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SavedProvider>
-        <div className="flex min-h-screen flex-col bg-background">
-          {!isLanding && <Navbar />}
-          <main className="flex-1">
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-          </main>
-          {!isLanding && <Footer />}
-        </div>
-      </SavedProvider>
+      <ThemeProvider>
+        <SavedProvider>
+          <div className="flex min-h-screen flex-col bg-background">
+            {!isLanding && <Navbar />}
+            <main className="flex-1">
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </main>
+            {!isLanding && <Footer />}
+          </div>
+        </SavedProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

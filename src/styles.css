@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Pixelify+Sans:wght@500;600&display=swap");
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -6,10 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Unbounded", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --radius-sm: calc(var(--radius) - 4px);
+  --radius-sm: 10px;
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
@@ -48,11 +48,18 @@
   --color-urgent-soft: var(--urgent-soft);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
+  --color-iris-1: var(--iris-1);
+  --color-iris-2: var(--iris-2);
+  --color-iris-3: var(--iris-3);
+  --color-glow: var(--glow);
 
-  --shadow-soft: 0 1px 2px 0 oklch(0.2 0.02 260 / 0.04), 0 1px 3px 0 oklch(0.2 0.02 260 / 0.06);
-  --shadow-lift:
-    0 2px 4px -1px oklch(0.2 0.02 260 / 0.06), 0 12px 28px -8px oklch(0.2 0.02 260 / 0.14);
-  --shadow-search: 0 1px 2px oklch(0.2 0.02 260 / 0.05), 0 8px 24px -8px oklch(0.2 0.02 260 / 0.12);
+  --shadow-soft: var(--shadow-1);
+  --shadow-lift: var(--shadow-2);
+  --shadow-glow: 0 0 0 1px var(--signal-soft), 0 8px 40px -8px var(--glow);
+  --shadow-search: var(--shadow-1);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -64,81 +71,102 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Day: warm paper, cool ink. */
 :root {
-  --radius: 0.9rem;
-  --background: oklch(0.985 0.005 255);
-  --surface: oklch(0.965 0.008 255);
-  --foreground: oklch(0.22 0.025 255);
+  --radius: 14px;
+  --background: oklch(0.985 0.004 95);
+  --surface: oklch(0.965 0.006 95);
+  --foreground: oklch(0.21 0.02 160);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.025 255);
+  --card-foreground: oklch(0.21 0.02 160);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.025 255);
-  --primary: oklch(0.46 0.15 245);
+  --popover-foreground: oklch(0.21 0.02 160);
+  --primary: oklch(0.55 0.17 145);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.945 0.012 250);
-  --secondary-foreground: oklch(0.28 0.03 255);
-  --muted: oklch(0.95 0.008 255);
-  --muted-foreground: oklch(0.51 0.025 255);
-  --accent: oklch(0.93 0.02 245);
-  --accent-foreground: oklch(0.25 0.04 250);
-  --destructive: oklch(0.56 0.2 25);
+  --secondary: oklch(0.945 0.008 95);
+  --secondary-foreground: oklch(0.28 0.02 160);
+  --muted: oklch(0.95 0.006 95);
+  --muted-foreground: oklch(0.5 0.015 160);
+  --accent: oklch(0.94 0.02 145);
+  --accent-foreground: oklch(0.25 0.04 150);
+  --destructive: oklch(0.55 0.22 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.88 0.012 255);
-  --input: oklch(0.82 0.018 255);
-  --ring: oklch(0.55 0.13 245);
+  --border: oklch(0.9 0.006 95);
+  --input: oklch(0.84 0.008 95);
+  --ring: oklch(0.55 0.17 145);
 
-  --signal: oklch(0.52 0.14 245);
+  --signal: oklch(0.55 0.17 145);
   --signal-foreground: oklch(0.99 0 0);
-  --signal-soft: oklch(0.93 0.035 245);
-  --warn: oklch(0.64 0.14 75);
-  --warn-soft: oklch(0.95 0.035 75);
-  --urgent: oklch(0.58 0.19 22);
-  --urgent-soft: oklch(0.95 0.035 22);
-  --ok: oklch(0.52 0.13 155);
-  --ok-soft: oklch(0.94 0.035 155);
+  --signal-soft: oklch(0.55 0.17 145 / 0.1);
+  --warn: oklch(0.62 0.14 70);
+  --warn-soft: oklch(0.62 0.14 70 / 0.12);
+  --urgent: oklch(0.56 0.2 25);
+  --urgent-soft: oklch(0.56 0.2 25 / 0.1);
+  --ok: oklch(0.55 0.17 145);
+  --ok-soft: oklch(0.55 0.17 145 / 0.1);
 
-  --sidebar: var(--background);
+  --iris-1: oklch(0.75 0.13 300);
+  --iris-2: oklch(0.82 0.1 230);
+  --iris-3: oklch(0.88 0.09 170);
+  --glow: oklch(0.55 0.17 145 / 0.25);
+
+  --shadow-1: 0 1px 2px oklch(0 0 0 / 0.06);
+  --shadow-2: 0 12px 32px -12px oklch(0 0 0 / 0.18);
+
+  --dur-micro: 150ms;
+  --dur-ui: 250ms;
+  --dur-reveal: 700ms;
+
+  --sidebar: var(--surface);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-accent: var(--signal-soft);
+  --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 }
 
+/* Night: near-black with a cool green cast. Default theme. */
 .dark {
-  --background: oklch(0.16 0.018 255);
-  --surface: oklch(0.19 0.02 255);
-  --foreground: oklch(0.94 0.012 255);
-  --card: oklch(0.2 0.022 255);
-  --card-foreground: oklch(0.94 0.012 255);
-  --popover: oklch(0.22 0.025 255);
-  --popover-foreground: oklch(0.94 0.012 255);
-  --primary: oklch(0.72 0.13 245);
-  --primary-foreground: oklch(0.16 0.018 255);
-  --secondary: oklch(0.26 0.025 255);
-  --secondary-foreground: oklch(0.91 0.014 255);
-  --muted: oklch(0.245 0.02 255);
-  --muted-foreground: oklch(0.68 0.02 255);
-  --accent: oklch(0.3 0.035 250);
-  --accent-foreground: oklch(0.95 0.015 255);
-  --border: oklch(0.34 0.026 255);
-  --input: oklch(0.35 0.03 255);
-  --ring: oklch(0.72 0.13 245);
-  --signal: oklch(0.72 0.13 245);
-  --signal-soft: oklch(0.28 0.055 245);
-  --warn-soft: oklch(0.3 0.05 75);
-  --urgent-soft: oklch(0.3 0.055 22);
-  --ok-soft: oklch(0.28 0.05 155);
-  --sidebar: var(--background);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--accent-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
+  --background: oklch(0.14 0.012 160);
+  --surface: oklch(0.18 0.014 160);
+  --foreground: oklch(0.96 0.01 150);
+  --card: oklch(0.205 0.014 160);
+  --card-foreground: oklch(0.96 0.01 150);
+  --popover: oklch(0.22 0.016 160);
+  --popover-foreground: oklch(0.96 0.01 150);
+  --primary: oklch(0.86 0.21 140);
+  --primary-foreground: oklch(0.18 0.03 145);
+  --secondary: oklch(0.25 0.015 160);
+  --secondary-foreground: oklch(0.92 0.012 150);
+  --muted: oklch(0.23 0.014 160);
+  --muted-foreground: oklch(0.72 0.015 155);
+  --accent: oklch(0.28 0.025 155);
+  --accent-foreground: oklch(0.96 0.01 150);
+  --destructive: oklch(0.65 0.22 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.3 0.015 160 / 0.7);
+  --input: oklch(0.36 0.015 160 / 0.8);
+  --ring: oklch(0.86 0.21 140);
+
+  --signal: oklch(0.86 0.21 140);
+  --signal-foreground: oklch(0.18 0.03 145);
+  --signal-soft: oklch(0.86 0.21 140 / 0.14);
+  --warn: oklch(0.82 0.15 80);
+  --warn-soft: oklch(0.82 0.15 80 / 0.14);
+  --urgent: oklch(0.7 0.19 25);
+  --urgent-soft: oklch(0.7 0.19 25 / 0.14);
+  --ok: oklch(0.86 0.21 140);
+  --ok-soft: oklch(0.86 0.21 140 / 0.14);
+
+  --iris-1: oklch(0.55 0.18 300);
+  --iris-2: oklch(0.62 0.15 230);
+  --iris-3: oklch(0.7 0.14 170);
+  --glow: oklch(0.86 0.21 140 / 0.55);
+
+  --shadow-1: 0 1px 2px oklch(0 0 0 / 0.2);
+  --shadow-2: 0 12px 32px -12px oklch(0 0 0 / 0.45);
 }
 
 @layer base {
@@ -150,12 +178,17 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  html[data-text="large"] {
+    font-size: 112.5%;
+  }
+
   body {
     min-height: 100vh;
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
+    font-size: 15px;
+    line-height: 1.55;
   }
 
   h1,
@@ -163,11 +196,81 @@
   h3 {
     letter-spacing: -0.02em;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Type roles from the Phase 1 UI-SPEC. */
+@utility text-display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(56px, 11vw, 168px);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+@utility text-display {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+@utility text-heading {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+@utility text-eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Glass: only over imagery / WebGL (landing, trending banner). */
+@utility glass {
+  background: oklch(1 0 0 / 0.08);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid oklch(1 0 0 / 0.14);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12);
 }
 
 @utility west-ring {
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 25%, transparent);
+}
+
+/* Reduced motion: OS preference or the in-app override (Settings, Appearance). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 150ms !important;
+  }
+}
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-property: opacity, color, background-color, border-color !important;
+  transition-duration: 150ms !important;
 }
 
 @keyframes west-sweep {
@@ -235,7 +338,7 @@
 
 .cyber-title span {
   color: var(--primary);
-  font-family: "Pixelify Sans", var(--font-sans);
+  font-family: var(--font-display);
   font-size: 1.16em;
   font-weight: 600;
   letter-spacing: -0.045em;
@@ -243,7 +346,7 @@
 
 .hero-kicker {
   color: var(--muted-foreground);
-  font-family: "DM Mono", var(--font-mono);
+  font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.07em;
@@ -374,7 +477,7 @@
 .landing-chapter-eyebrow,
 .landing-section-number,
 .landing-closing-kicker {
-  font-family: "DM Mono", var(--font-mono);
+  font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.1em;
@@ -407,7 +510,7 @@
 
 .landing-hero-title span {
   color: var(--landing-blue);
-  font-family: "Pixelify Sans", var(--font-sans);
+  font-family: var(--font-display);
   font-size: 0.98em;
   letter-spacing: -0.05em;
 }
@@ -499,7 +602,7 @@
   background: color-mix(in oklch, var(--landing-paper) 82%, transparent);
   backdrop-filter: blur(10px);
   color: color-mix(in oklch, var(--landing-ink) 64%, transparent);
-  font-family: "DM Mono", var(--font-mono);
+  font-family: var(--font-mono);
   font-size: 0.64rem;
   line-height: 1.4;
   letter-spacing: 0.04em;
@@ -606,7 +709,7 @@
 .landing-pulse-label {
   position: absolute;
   color: color-mix(in oklch, var(--landing-ink) 60%, transparent);
-  font-family: "DM Mono", var(--font-mono);
+  font-family: var(--font-mono);
   font-size: 0.56rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -634,7 +737,7 @@
   align-items: center;
   gap: 0.55rem;
   color: color-mix(in oklch, var(--landing-ink) 58%, transparent);
-  font-family: "DM Mono", var(--font-mono);
+  font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -701,7 +804,7 @@
   top: 1rem;
   left: 1.2rem;
   color: color-mix(in oklch, var(--landing-ink) 52%, transparent);
-  font-family: "DM Mono", var(--font-mono);
+  font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.1em;
 }
@@ -727,7 +830,7 @@
   display: block;
   margin-top: 1.5rem;
   color: var(--landing-blue);
-  font-family: "DM Mono", var(--font-mono);
+  font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.02em;
 }
@@ -774,7 +877,7 @@
 }
 .landing-saved-demo span {
   margin-top: 0.5rem;
-  font-family: "DM Mono", var(--font-mono);
+  font-family: var(--font-mono);
   font-size: 0.65rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -825,7 +928,7 @@
   padding: 1.5rem 1.25rem;
   background: var(--landing-ink);
   color: color-mix(in oklch, var(--landing-paper) 57%, transparent);
-  font-family: "DM Mono", var(--font-mono);
+  font-family: var(--font-mono);
   font-size: 0.65rem;
   letter-spacing: 0.04em;
 }
