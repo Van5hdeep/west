@@ -95,6 +95,7 @@ export const resolveDeviceLocation = createServerFn({ method: "GET" })
     url.searchParams.set("lon", String(data.longitude));
     url.searchParams.set("zoom", "10");
     url.searchParams.set("addressdetails", "1");
+    url.searchParams.set("accept-language", "en");
 
     const response = await fetch(url, {
       headers: {
@@ -109,16 +110,22 @@ export const resolveDeviceLocation = createServerFn({ method: "GET" })
       address?: Record<string, unknown>;
     };
     const address = payload.address ?? {};
-    const city = [
-      address["city"],
-      address["town"],
-      address["municipality"],
-      address["village"],
-    ].find((value): value is string => typeof value === "string" && value.trim().length > 0);
-    if (!city) throw new Error("Could not determine a city from this location");
+    const first = (...keys: string[]) =>
+      keys
+        .map((key) => address[key])
+        .find((value): value is string => typeof value === "string" && value.trim().length > 0);
+    const city = first("city", "town", "municipality", "village", "suburb");
+    const district = first("state_district", "county");
+    const state = first("state", "region");
+    const country = first("country");
+    const place = city ?? district ?? state;
+    if (!place) throw new Error("Could not determine a place from this location");
 
     return {
-      city,
-      label: typeof payload.display_name === "string" ? payload.display_name : city,
+      city: place,
+      district,
+      state,
+      country,
+      label: typeof payload.display_name === "string" ? payload.display_name : place,
     };
   });

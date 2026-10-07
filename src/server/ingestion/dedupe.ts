@@ -79,6 +79,7 @@ function merge(group: Opportunity[]): Opportunity {
     result.startDate ??= other.startDate;
     result.endDate ??= other.endDate;
     result.country ??= other.country;
+    result.image ??= other.image;
     if (!result.prize && other.prize) result.prize = other.prize;
     if ((result.fee ?? "Unknown") === "Unknown" && other.fee) result.fee = other.fee;
     if (result.mode === "Unspecified") result.mode = other.mode;

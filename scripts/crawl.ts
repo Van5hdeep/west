@@ -37,6 +37,7 @@ const started = Date.now();
 const snapshot = await refreshIngestion({
   database: dryRun ? undefined : databaseFromEnv(),
   includeNodeOnly: true,
+  geocode: true,
 });
 const coverage = measureCoverage(golden, snapshot.opportunities);
 

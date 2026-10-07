@@ -90,6 +90,31 @@ function locationName(value: unknown) {
   return undefined;
 }
 
+/**
+ * A usable https image URL from whatever a source gave us ("//cdn/x.png", an absolute URL, or a
+ * path when `base` is known), or undefined. Plain http is upgraded; anything else is dropped.
+ */
+export function imageUrl(value: unknown, base?: string): string | undefined {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw) return undefined;
+  try {
+    const url = new URL(raw.startsWith("//") ? `https:${raw}` : raw, base);
+    if (url.protocol === "http:") url.protocol = "https:";
+    return url.protocol === "https:" ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** schema.org `image` can be a string, an ImageObject or a list of either. */
+function jsonLdImage(value: unknown, base: string): string | undefined {
+  if (Array.isArray(value)) return value.map((item) => jsonLdImage(item, base)).find(Boolean);
+  if (value && typeof value === "object") {
+    return imageUrl((value as Record<string, unknown>)["url"], base);
+  }
+  return imageUrl(value, base);
+}
+
 export function extractJsonLdEvents(html: string, baseUrl: string): DiscoveredEvent[] {
   const events: DiscoveredEvent[] = [];
   for (const match of html.matchAll(jsonLdScript)) {
@@ -109,6 +134,7 @@ export function extractJsonLdEvents(html: string, baseUrl: string): DiscoveredEv
           startDate,
           endDate: toIsoDate(item["endDate"]) ?? startDate,
           location: locationName(item["location"]),
+          image: jsonLdImage(item["image"], baseUrl),
           mode:
             item["eventAttendanceMode"] === "https://schema.org/OfflineEventAttendanceMode"
               ? "Offline"

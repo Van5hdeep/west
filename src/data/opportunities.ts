@@ -39,6 +39,11 @@ export type Opportunity = {
   city: string;
   /** Country name when known ("India", "United States"). */
   country?: string | undefined;
+  /**
+   * Venue coordinates geocoded by the crawler. `null` means it tried and found nothing;
+   * missing means it has not tried yet (or the event is online).
+   */
+  geo?: { latitude: number; longitude: number } | null | undefined;
   /** Whether registration costs money; older rows may lack it. */
   fee?: "Free" | "Paid" | "Unknown" | undefined;
   /** Hackathon themes used by the "Hackathon type" filter. */
@@ -53,6 +58,8 @@ export type Opportunity = {
   /** Registry id of the crawl source; older persisted rows may lack it. */
   sourceId?: string | undefined;
   sourceUrl: string;
+  /** The event's own cover or logo as published by the source (https). Shape varies. */
+  image?: string | undefined;
   sourceLogo?: string | undefined;
   verifiedSource: boolean;
   saves: number;

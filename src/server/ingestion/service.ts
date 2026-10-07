@@ -2,6 +2,7 @@ import type { Opportunity } from "@/data/opportunities";
 
 import { closingDate, deriveThemes, inferCountry, isExpired } from "../../lib/event-facets";
 import { mergeDuplicates } from "./dedupe";
+import { cacheFromEvents, geocodeEvents } from "./geocode";
 import { uniqueEvents } from "./html";
 import { CRAWL_SOURCES } from "./sources";
 import {
@@ -180,6 +181,7 @@ function normalizeEvent(event: DiscoveredEvent, source: CrawlSource, checkedAt: 
     source: source.name,
     sourceId: source.id,
     sourceUrl: event.sourceUrl,
+    ...(event.image ? { image: event.image } : {}),
     sourceLogo: source.logoUrl,
     verifiedSource: isAllowedUrl(event.sourceUrl, source),
     saves: 0,
@@ -309,13 +311,19 @@ type IngestionOptions = {
   database?: D1Database | undefined;
   /** Also run Node-only sources (set by the GitHub Actions crawler). */
   includeNodeOnly?: boolean | undefined;
+  /** Geocode in-person venues (rate-limited, so only the GitHub Actions crawler sets it). */
+  geocode?: boolean | undefined;
 };
 
 async function resolveDatabase(database?: D1Database) {
   return database ?? (await getBoundD1Database());
 }
 
-export async function refreshIngestion({ database, includeNodeOnly }: IngestionOptions = {}) {
+export async function refreshIngestion({
+  database,
+  includeNodeOnly,
+  geocode,
+}: IngestionOptions = {}) {
   if (runtime.refreshInFlight) return runtime.refreshInFlight;
   runtime.refreshInFlight = (async () => {
     const resolvedDatabase = await resolveDatabase(database);
@@ -328,13 +336,21 @@ export async function refreshIngestion({ database, includeNodeOnly }: IngestionO
         ? sourceStatus(source, checkedAt, result.value.length)
         : sourceStatus(source, checkedAt, 0, result.reason);
     });
-    const opportunities = mergeDuplicates(
+    let opportunities = mergeDuplicates(
       results.flatMap((result, index) => {
         if (result.status !== "fulfilled") return [];
         const source = crawled[index]!;
         return result.value.map((event) => normalizeEvent(event, source, checkedAt));
       }),
     ).sort((a, b) => (closingDate(a) ?? "9999").localeCompare(closingDate(b) ?? "9999"));
+
+    if (geocode) {
+      const stored = resolvedDatabase ? await loadPersistedSnapshot(resolvedDatabase) : undefined;
+      const located = await geocodeEvents(opportunities, {
+        cache: cacheFromEvents(stored?.opportunities ?? []),
+      });
+      opportunities = located.events;
+    }
 
     const stats = buildStats(sources, opportunities, checkedAt);
     if (resolvedDatabase) stats.persistence = "persistent";

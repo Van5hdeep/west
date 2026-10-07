@@ -2,6 +2,7 @@ import {
   extractEventLinks,
   extractItemListLinks,
   extractJsonLdEvents,
+  imageUrl,
   textFromHtml,
   uniqueEvents,
 } from "./html";
@@ -18,6 +19,7 @@ type UnstopOpportunity = {
   end_date?: unknown;
   organisation?: { name?: unknown } | undefined;
   isPaid?: unknown;
+  logoUrl2?: unknown;
   address_with_country_logo?:
     { address?: unknown; city?: unknown; country?: { name?: unknown } } | undefined;
   workfunction?: { name?: unknown }[] | undefined;
@@ -75,6 +77,7 @@ function parseUnstopEvents(body: string): DiscoveredEvent[] {
           sourceUrl,
           description: details ? textFromHtml(details).slice(0, 420) : undefined,
           organizer: string(record.organisation?.name),
+          image: imageUrl(record.logoUrl2),
           endDate: isoDate(record.end_date),
           registrationDeadline: isoDate(record.regnRequirements?.end_regn_dt),
           location: locationParts.join(", ") || undefined,
@@ -163,6 +166,7 @@ function parseAngelHackEvents(html: string, listingUrl: string): DiscoveredEvent
 }
 
 type DevpostHackathon = {
+  thumbnail_url?: unknown;
   title?: unknown;
   url?: unknown;
   displayed_location?: { icon?: unknown; location?: unknown } | undefined;
@@ -197,6 +201,13 @@ export function parseDevpostPeriod(value: string) {
   };
 }
 
+/** Devpost lists a 200 px square; the same file is published in larger renditions by name. */
+function devpostImage(value: unknown) {
+  return imageUrl(
+    typeof value === "string" ? value.replace(/\/medium_square\.(\w+)$/, "/large.$1") : value,
+  );
+}
+
 function parseDevpostEvents(body: string): DiscoveredEvent[] {
   try {
     const payload = JSON.parse(body) as { hackathons?: DevpostHackathon[] };
@@ -215,6 +226,7 @@ function parseDevpostEvents(body: string): DiscoveredEvent[] {
           title,
           sourceUrl,
           organizer: string(item.organization_name),
+          image: devpostImage(item.thumbnail_url),
           ...period,
           // Devpost's period ends at the submission deadline.
           registrationDeadline: period.endDate,
@@ -243,6 +255,7 @@ type DevfolioHackathon = {
   country?: unknown;
   location?: unknown;
   private?: unknown;
+  cover_img?: unknown;
   themes?: { name?: unknown }[] | undefined;
   hackathon_setting?: { reg_ends_at?: unknown } | undefined;
 };
@@ -261,6 +274,7 @@ function parseDevfolioEvents(body: string): DiscoveredEvent[] {
           title,
           sourceUrl: `https://${slug}.devfolio.co/`,
           description: summary ? textFromHtml(summary).slice(0, 420) : undefined,
+          image: imageUrl(item.cover_img),
           startDate: isoDate(item.starts_at),
           endDate: isoDate(item.ends_at),
           registrationDeadline: isoDate(item.hackathon_setting?.reg_ends_at),
@@ -284,6 +298,8 @@ type HackerEarthChallenge = {
   status?: unknown;
   start_utc_tz?: unknown;
   end_utc_tz?: unknown;
+  cover_image?: unknown;
+  thumbnail?: unknown;
 };
 
 function parseHackerEarthEvents(body: string): DiscoveredEvent[] {
@@ -301,6 +317,7 @@ function parseHackerEarthEvents(body: string): DiscoveredEvent[] {
           sourceUrl,
           description: string(item.description),
           organizer: "HackerEarth",
+          image: imageUrl(item.cover_image) ?? imageUrl(item.thumbnail),
           startDate: isoDate(string(item.start_utc_tz)?.replace(" ", "T")),
           endDate,
           registrationDeadline: endDate,
@@ -324,6 +341,8 @@ type MlhEvent = {
   location?: unknown;
   formatType?: unknown;
   websiteUrl?: unknown;
+  backgroundUrl?: unknown;
+  logoUrl?: unknown;
   venueAddress?: { city?: unknown; country?: unknown } | undefined;
 };
 
@@ -346,6 +365,7 @@ function parseMlhEvents(html: string, listingUrl: string): DiscoveredEvent[] {
           // MLH has no bare /events/<slug> page; its data points at the event's prizes page.
           sourceUrl: new URL(string(item.url) ?? `/events/${slug}/prizes`, listingUrl).toString(),
           organizer: "Major League Hacking",
+          image: imageUrl(item.backgroundUrl) ?? imageUrl(item.logoUrl),
           startDate: isoDate(item.startsAt),
           endDate: isoDate(item.endsAt),
           location: online ? "Online" : location,

@@ -53,6 +53,8 @@ export type DiscoveredEvent = {
   benefits?: string[] | undefined;
   category?: Opportunity["category"] | undefined;
   eventType?: string | undefined;
+  /** The event's own cover or logo, as the source publishes it (https only). */
+  image?: string | undefined;
 };
 
 /**

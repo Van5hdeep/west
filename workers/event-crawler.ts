@@ -10,7 +10,7 @@ type CrawlerEnvironment = {
 
 /**
  * A small, dedicated Worker that writes to the same D1 database as the app.
- * Keep this separate from the Lovable/Nitro app output: that output owns fetch
+ * Keep this separate from the Nitro app output: that output owns fetch
  * handling and does not expose application-defined scheduled handlers.
  */
 export default {
