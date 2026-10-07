@@ -15,5 +15,7 @@ jobs:
           node-version: 22
           cache: npm
       # Tests import app code that needs the project's packages (react, zod, Supabase).
-      - run: npm ci
+      # npm install, not npm ci: the lock file is made on Windows and lacks some Linux-only
+      # optional packages, which npm ci rejects.
+      - run: npm install --no-audit --no-fund
       - run: npm test
