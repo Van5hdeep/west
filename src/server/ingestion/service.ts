@@ -19,13 +19,17 @@ import type {
   SourceStatus,
 } from "./types";
 
+/** Without a database (local previews) results live in memory and are re-crawled after this. */
 const CACHE_TTL_MS = 30 * 60 * 1000;
+/** With a database, how long a server instance reuses what it last read. */
+const DB_RELOAD_MS = 5 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 15_000;
 
 type IngestionRuntime = {
   snapshot: IngestionSnapshot;
   refreshInFlight?: Promise<IngestionSnapshot> | undefined;
   lastRefreshAt: number;
+  lastLoadAt: number;
 };
 
 function initialSnapshot(): IngestionSnapshot {
@@ -60,6 +64,7 @@ const runtime: IngestionRuntime =
   (runtimeGlobal.__westIngestionRuntime = {
     snapshot: initialSnapshot(),
     lastRefreshAt: 0,
+    lastLoadAt: 0,
   });
 
 function activeSourceSnapshot(snapshot: IngestionSnapshot): IngestionSnapshot {
@@ -363,6 +368,7 @@ export async function refreshIngestion({
       if (persisted) runtime.snapshot = activeSourceSnapshot(persisted);
     }
     runtime.lastRefreshAt = Date.now();
+    runtime.lastLoadAt = runtime.lastRefreshAt;
     return runtime.snapshot;
   })();
 
@@ -378,14 +384,15 @@ export async function getIngestionSnapshot({
   database,
 }: { refresh?: boolean; database?: D1Database | undefined } = {}) {
   const resolvedDatabase = await resolveDatabase(database);
-  if (!refresh && resolvedDatabase && runtime.lastRefreshAt === 0) {
-    const persisted = await loadPersistedSnapshot(resolvedDatabase);
-    if (persisted) {
-      runtime.snapshot = activeSourceSnapshot(persisted);
-      runtime.lastRefreshAt = persisted.stats.lastCrawl
-        ? new Date(persisted.stats.lastCrawl).getTime()
-        : 0;
+  // With a database the scheduled crawler is the only writer: requests just read what it stored
+  // (re-reading at most every few minutes) and never crawl while a visitor waits.
+  if (!refresh && resolvedDatabase) {
+    if (!(runtime.lastLoadAt > Date.now() - DB_RELOAD_MS)) {
+      const persisted = await loadPersistedSnapshot(resolvedDatabase);
+      if (persisted) runtime.snapshot = activeSourceSnapshot(persisted);
+      runtime.lastLoadAt = Date.now();
     }
+    return activeSourceSnapshot(runtime.snapshot);
   }
   if (refresh || runtime.lastRefreshAt === 0 || Date.now() - runtime.lastRefreshAt > CACHE_TTL_MS) {
     return refreshIngestion({ database: resolvedDatabase });

@@ -77,7 +77,8 @@ export function TrendingBanner({ events }: { events: Opportunity[] }) {
                   <SaveButton id={event.id} event={event} size="icon" />
                 </div>
 
-                <div className="max-w-[44rem]">
+                {/* Keeps the title and chips clear of the picture tile on the right. */}
+                <div className={cn("max-w-[44rem]", event.image && "pr-20 sm:pr-36")}>
                   <h2 className="line-clamp-3 font-display text-[clamp(22px,3.2vw,38px)] font-normal leading-[1.1] tracking-[-0.03em] text-foreground">
                     {event.name}
                   </h2>

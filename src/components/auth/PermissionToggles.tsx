@@ -72,7 +72,7 @@ export function PermissionToggles({
       <Row
         icon={<BellRing />}
         title="Deadline reminders"
-        note="A notification before a saved hackathon closes."
+        note="A notification before a saved hackathon closes, while WEST is open."
         checked={value.alerts}
         onChange={(alerts) => onChange({ ...value, alerts })}
         disabled={disabled}

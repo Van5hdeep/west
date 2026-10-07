@@ -10,7 +10,7 @@ import {
   trendingOpportunities,
   type OpportunityQuery,
 } from "@/lib/opportunities";
-import { getIngestionSnapshot, refreshIngestion } from "@/server/ingestion/service";
+import { getIngestionSnapshot } from "@/server/ingestion/service";
 
 const querySchema = z.object({
   q: z.string().optional(),
@@ -76,10 +76,6 @@ export const getCrawlerStatus = createServerFn({ method: "GET" }).handler(async 
   const snapshot = await getIngestionSnapshot();
   return snapshot.stats;
 });
-
-export const runIngestion = createServerFn({ method: "POST" }).handler(async () =>
-  refreshIngestion(),
-);
 
 const coordinatesSchema = z.object({
   latitude: z.number().finite().min(-90).max(90),

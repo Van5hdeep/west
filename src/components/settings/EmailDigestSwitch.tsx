@@ -15,7 +15,10 @@ export function EmailDigestSwitch({ label = "Email digests" }: { label?: string 
       disabled={!profile}
       onCheckedChange={(next) => {
         void updateProfile({ email_digest: next }).then((result) => {
-          if (result.ok) toast(next ? "Weekly digest turned on" : "Weekly digest turned off");
+          if (result.ok)
+            toast(
+              next ? "Saved: you'll get the weekly digest once it launches" : "Weekly digest off",
+            );
           else toast.error(result.message);
         });
       }}

@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
-import { ExternalLink, RefreshCw } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 import { SourceLogo } from "@/components/west/SourceLogo";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -13,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { fetchCrawlerStatus, fetchSources, refreshIngestion } from "@/lib/api";
+import { fetchCrawlerStatus, fetchSources } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/sources")({
@@ -50,7 +49,6 @@ function ago(value: string | null | undefined) {
 }
 
 function SourcesPage() {
-  const queryClient = useQueryClient();
   const sourcesQuery = useQuery({
     queryKey: ["sources"],
     queryFn: fetchSources,
@@ -60,14 +58,6 @@ function SourcesPage() {
     queryKey: ["crawler-status"],
     queryFn: fetchCrawlerStatus,
     staleTime: 5 * 60 * 1000,
-  });
-  const refreshMutation = useMutation({
-    mutationFn: refreshIngestion,
-    onSuccess: (snapshot) => {
-      queryClient.setQueryData(["sources"], snapshot.sources);
-      queryClient.setQueryData(["crawler-status"], snapshot.stats);
-      void queryClient.invalidateQueries({ queryKey: ["opportunities"] });
-    },
   });
   const sources = sourcesQuery.data ?? [];
   const stats = statusQuery.data;
@@ -80,18 +70,10 @@ function SourcesPage() {
             Sources &amp; status
           </h1>
           <p className="mt-2 max-w-[60ch] text-[14px] text-muted-foreground">
-            WEST reads public listing pages only. Every hackathon keeps the exact link from the
-            source it came from.
+            WEST reads public listing pages only, about every three hours. Every hackathon keeps the
+            exact link from the source it came from.
           </p>
         </div>
-        <Button
-          variant="secondary"
-          onClick={() => refreshMutation.mutate()}
-          disabled={refreshMutation.isPending}
-        >
-          <RefreshCw className={cn(refreshMutation.isPending && "animate-spin")} />
-          {refreshMutation.isPending ? "Refreshing" : "Refresh now"}
-        </Button>
       </header>
 
       <dl className="grid gap-4 sm:grid-cols-3">
@@ -106,13 +88,6 @@ function SourcesPage() {
           </div>
         ))}
       </dl>
-
-      {stats?.persistence === "ephemeral" && (
-        <p role="note" className="text-[13px] text-warn">
-          This environment keeps crawl results in server memory. Connect persistent storage before a
-          production deployment.
-        </p>
-      )}
 
       <div className="overflow-x-auto rounded-lg border border-border bg-card">
         <Table>
@@ -191,11 +166,6 @@ function SourcesPage() {
       {sourcesQuery.isError && (
         <p role="alert" className="text-[14px] text-urgent">
           Couldn't load source status. Try refreshing the page.
-        </p>
-      )}
-      {refreshMutation.isError && (
-        <p role="alert" className="text-[14px] text-urgent">
-          The crawl did not complete. Check the status column for details.
         </p>
       )}
     </div>

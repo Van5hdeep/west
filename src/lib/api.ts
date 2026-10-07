@@ -13,11 +13,10 @@ import {
   getRecommendedEvents,
   getSources,
   getTrendingEvents,
-  runIngestion,
   resolveDeviceLocation,
   searchEvents,
 } from "@/events.functions";
-import type { CrawlerStats, IngestionSnapshot, SourceStatus } from "@/server/ingestion/types";
+import type { CrawlerStats, SourceStatus } from "@/server/ingestion/types";
 
 export type SearchResponse = {
   results: Opportunity[];
@@ -55,10 +54,6 @@ export async function fetchCrawlerStatus(): Promise<CrawlerStats> {
 export async function fetchSavedOpportunities(ids: string[]) {
   const response = await searchOpportunities({ perPage: 2000 });
   return response.results.filter((opportunity) => ids.includes(opportunity.id));
-}
-
-export async function refreshIngestion(): Promise<IngestionSnapshot> {
-  return runIngestion();
 }
 
 export async function resolveLocation(latitude: number, longitude: number) {

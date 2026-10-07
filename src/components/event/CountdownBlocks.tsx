@@ -32,13 +32,17 @@ export function CountdownBlocks({ event }: CountdownBlocksProps) {
   ];
 
   return (
-    <div role="timer" aria-label="Time left to register" className="flex flex-wrap gap-2.5">
+    <div
+      role="timer"
+      aria-label="Time left to register"
+      className="grid max-w-[22rem] grid-cols-4 gap-2 sm:flex sm:max-w-none sm:gap-2.5"
+    >
       {tiles.map((tile) => (
         <div
           key={tile.label}
-          className="w-[72px] rounded-2xl border border-border bg-card/85 px-2 py-3 text-center sm:w-[88px]"
+          className="min-w-0 rounded-2xl border border-border bg-card/85 px-1 py-3 text-center sm:w-[88px] sm:px-2"
         >
-          <div className="font-mono text-[28px] font-medium leading-none tabular-nums sm:text-[36px]">
+          <div className="font-mono text-[24px] font-medium leading-none tabular-nums sm:text-[36px]">
             {tile.value}
           </div>
           <div className="text-eyebrow mt-2 text-muted-foreground">{tile.label}</div>
