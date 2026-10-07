@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as DiscoverRouteImport } from './routes/discover'
 import { Route as SearchRouteImport } from './routes/search'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppAboutRouteImport } from './routes/_app/about'
 import { Route as AppExploreRouteImport } from './routes/_app/explore'
 import { Route as AppHelpRouteImport } from './routes/_app/help'
@@ -21,8 +23,14 @@ import { Route as AppRecentRouteImport } from './routes/_app/recent'
 import { Route as AppSavedRouteImport } from './routes/_app/saved'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppSourcesRouteImport } from './routes/_app/sources'
+import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
+import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
+import { Route as AuthSignupRouteImport } from './routes/_auth/signup'
 import { Route as AppEventEventIdRouteImport } from './routes/_app/event.$eventId'
 import { Route as AppSoonFeatureRouteImport } from './routes/_app/soon.$feature'
+import { Route as AuthAuthCallbackRouteImport } from './routes/_auth/auth.callback'
+import { Route as AuthAuthConfirmRouteImport } from './routes/_auth/auth.confirm'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,6 +41,10 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiscoverRoute = DiscoverRouteImport.update({
   id: '/discover',
   path: '/discover',
@@ -41,6 +53,11 @@ const DiscoverRoute = DiscoverRouteImport.update({
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAboutRoute = AppAboutRouteImport.update({
@@ -83,6 +100,26 @@ const AppSourcesRoute = AppSourcesRouteImport.update({
   path: '/sources',
   getParentRoute: () => AppRoute,
 } as any)
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthSignupRoute = AuthSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AppEventEventIdRoute = AppEventEventIdRouteImport.update({
   id: '/event/$eventId',
   path: '/event/$eventId',
@@ -93,11 +130,22 @@ const AppSoonFeatureRoute = AppSoonFeatureRouteImport.update({
   path: '/soon/$feature',
   getParentRoute: () => AppRoute,
 } as any)
+const AuthAuthCallbackRoute = AuthAuthCallbackRouteImport.update({
+  id: '/auth/callback',
+  path: '/auth/callback',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthAuthConfirmRoute = AuthAuthConfirmRouteImport.update({
+  id: '/auth/confirm',
+  path: '/auth/confirm',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
   '/search': typeof SearchRoute
+  '/welcome': typeof WelcomeRoute
   '/about': typeof AppAboutRoute
   '/explore': typeof AppExploreRoute
   '/help': typeof AppHelpRoute
@@ -106,13 +154,20 @@ export interface FileRoutesByFullPath {
   '/saved': typeof AppSavedRoute
   '/settings': typeof AppSettingsRoute
   '/sources': typeof AppSourcesRoute
+  '/forgot-password': typeof AuthForgotPasswordRoute
+  '/login': typeof AuthLoginRoute
+  '/reset-password': typeof AuthResetPasswordRoute
+  '/signup': typeof AuthSignupRoute
   '/event/$eventId': typeof AppEventEventIdRoute
   '/soon/$feature': typeof AppSoonFeatureRoute
+  '/auth/callback': typeof AuthAuthCallbackRoute
+  '/auth/confirm': typeof AuthAuthConfirmRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/discover': typeof DiscoverRoute
   '/search': typeof SearchRoute
+  '/welcome': typeof WelcomeRoute
   '/about': typeof AppAboutRoute
   '/explore': typeof AppExploreRoute
   '/help': typeof AppHelpRoute
@@ -121,15 +176,23 @@ export interface FileRoutesByTo {
   '/saved': typeof AppSavedRoute
   '/settings': typeof AppSettingsRoute
   '/sources': typeof AppSourcesRoute
+  '/forgot-password': typeof AuthForgotPasswordRoute
+  '/login': typeof AuthLoginRoute
+  '/reset-password': typeof AuthResetPasswordRoute
+  '/signup': typeof AuthSignupRoute
   '/event/$eventId': typeof AppEventEventIdRoute
   '/soon/$feature': typeof AppSoonFeatureRoute
+  '/auth/callback': typeof AuthAuthCallbackRoute
+  '/auth/confirm': typeof AuthAuthConfirmRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/_auth': typeof AuthRouteWithChildren
   '/discover': typeof DiscoverRoute
   '/search': typeof SearchRoute
+  '/welcome': typeof WelcomeRoute
   '/_app/about': typeof AppAboutRoute
   '/_app/explore': typeof AppExploreRoute
   '/_app/help': typeof AppHelpRoute
@@ -138,8 +201,14 @@ export interface FileRoutesById {
   '/_app/saved': typeof AppSavedRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/sources': typeof AppSourcesRoute
+  '/_auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/_auth/login': typeof AuthLoginRoute
+  '/_auth/reset-password': typeof AuthResetPasswordRoute
+  '/_auth/signup': typeof AuthSignupRoute
   '/_app/event/$eventId': typeof AppEventEventIdRoute
   '/_app/soon/$feature': typeof AppSoonFeatureRoute
+  '/_auth/auth/callback': typeof AuthAuthCallbackRoute
+  '/_auth/auth/confirm': typeof AuthAuthConfirmRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -147,6 +216,7 @@ export interface FileRouteTypes {
     | '/'
     | '/discover'
     | '/search'
+    | '/welcome'
     | '/about'
     | '/explore'
     | '/help'
@@ -155,13 +225,20 @@ export interface FileRouteTypes {
     | '/saved'
     | '/settings'
     | '/sources'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/signup'
     | '/event/$eventId'
     | '/soon/$feature'
+    | '/auth/callback'
+    | '/auth/confirm'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/discover'
     | '/search'
+    | '/welcome'
     | '/about'
     | '/explore'
     | '/help'
@@ -170,14 +247,22 @@ export interface FileRouteTypes {
     | '/saved'
     | '/settings'
     | '/sources'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/signup'
     | '/event/$eventId'
     | '/soon/$feature'
+    | '/auth/callback'
+    | '/auth/confirm'
   id:
     | '__root__'
     | '/'
     | '/_app'
+    | '/_auth'
     | '/discover'
     | '/search'
+    | '/welcome'
     | '/_app/about'
     | '/_app/explore'
     | '/_app/help'
@@ -186,15 +271,23 @@ export interface FileRouteTypes {
     | '/_app/saved'
     | '/_app/settings'
     | '/_app/sources'
+    | '/_auth/forgot-password'
+    | '/_auth/login'
+    | '/_auth/reset-password'
+    | '/_auth/signup'
     | '/_app/event/$eventId'
     | '/_app/soon/$feature'
+    | '/_auth/auth/callback'
+    | '/_auth/auth/confirm'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  AuthRoute: typeof AuthRouteWithChildren
   DiscoverRoute: typeof DiscoverRoute
   SearchRoute: typeof SearchRoute
+  WelcomeRoute: typeof WelcomeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -213,6 +306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/discover': {
       id: '/discover'
       path: '/discover'
@@ -225,6 +325,13 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/search'
       preLoaderRoute: typeof SearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/about': {
@@ -283,6 +390,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSourcesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_auth/forgot-password': {
+      id: '/_auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/login': {
+      id: '/_auth/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/reset-password': {
+      id: '/_auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/signup': {
+      id: '/_auth/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof AuthSignupRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_app/event/$eventId': {
       id: '/_app/event/$eventId'
       path: '/event/$eventId'
@@ -296,6 +431,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/soon/$feature'
       preLoaderRoute: typeof AppSoonFeatureRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_auth/auth/callback': {
+      id: '/_auth/auth/callback'
+      path: '/auth/callback'
+      fullPath: '/auth/callback'
+      preLoaderRoute: typeof AuthAuthCallbackRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/auth/confirm': {
+      id: '/_auth/auth/confirm'
+      path: '/auth/confirm'
+      fullPath: '/auth/confirm'
+      preLoaderRoute: typeof AuthAuthConfirmRouteImport
+      parentRoute: typeof AuthRoute
     }
   }
 }
@@ -328,11 +477,33 @@ const AppRouteChildren: AppRouteChildren = {
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface AuthRouteChildren {
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  AuthSignupRoute: typeof AuthSignupRoute
+  AuthAuthCallbackRoute: typeof AuthAuthCallbackRoute
+  AuthAuthConfirmRoute: typeof AuthAuthConfirmRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
+  AuthSignupRoute: AuthSignupRoute,
+  AuthAuthCallbackRoute: AuthAuthCallbackRoute,
+  AuthAuthConfirmRoute: AuthAuthConfirmRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  AuthRoute: AuthRouteWithChildren,
   DiscoverRoute: DiscoverRoute,
   SearchRoute: SearchRoute,
+  WelcomeRoute: WelcomeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

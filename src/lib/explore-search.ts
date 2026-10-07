@@ -31,6 +31,14 @@ const oneOf = <T extends string>(allowed: readonly T[], fallback: T) =>
     return (allowed as readonly string[]).includes(text) ? (text as T) : fallback;
   });
 
+const pageNumber = z.unknown().transform((value): number => {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) && n >= 1 ? n : 1;
+});
+
+/** Events per page in the Explore list. */
+export const PAGE_SIZE = 20;
+
 export const MODES = ["Online", "Offline", "Hybrid"] as const;
 export const VIEWS = ["grid", "list"] as const;
 export type ExploreView = (typeof VIEWS)[number];
@@ -54,6 +62,7 @@ export const exploreSearchSchema = z.object({
   rewards: oneOf(FILTER_OPTIONS.rewards, DEFAULT_REWARDS),
   sort: oneOf(SORT_OPTIONS, DEFAULT_SORT),
   view: oneOf(VIEWS, "grid"),
+  page: pageNumber,
 });
 
 export type ExploreSearch = z.output<typeof exploreSearchSchema>;
@@ -85,6 +94,7 @@ export function compactExploreSearch(
   if (search.rewards !== DEFAULT_REWARDS) out.rewards = search.rewards;
   if (search.sort !== DEFAULT_SORT) out.sort = search.sort;
   if (search.view !== "grid") out.view = search.view;
+  if (search.page > 1) out.page = search.page;
   return out;
 }
 

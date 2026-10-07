@@ -1,7 +1,20 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 
-export const THEME_KEY = "west.theme";
+import { useAuth } from "@/lib/auth-store";
+import { THEME_KEY } from "@/lib/storage-keys";
+import { useFocusRefresh } from "@/lib/use-focus-refresh";
+import { queuePreferences, syncPreferences } from "@/lib/user-data/preferences-remote";
+
+export { THEME_KEY };
 
 export type ThemePreference = "night" | "day" | "system";
 export type ResolvedTheme = "night" | "day";
@@ -66,7 +79,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => query.removeEventListener("change", onChange);
   }, [preference]);
 
-  const setPreference = useCallback((next: ThemePreference) => {
+  /** Applies a theme on this device (state, <html>, storage) without telling the account. */
+  const applyPreference = useCallback((next: ThemePreference) => {
     const nextResolved = resolve(next);
     setPreferenceState(next);
     setResolved(nextResolved);
@@ -77,6 +91,44 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       /* storage unavailable */
     }
   }, []);
+
+  const { status, user } = useAuth();
+  const uid = status === "signed-in" ? (user?.id ?? null) : null;
+  const syncedFor = useRef<string | null>(null);
+
+  const pull = useCallback(
+    async (userId: string, isCancelled: () => boolean) => {
+      const result = await syncPreferences(userId);
+      if (isCancelled() || !result.ok) return;
+      syncedFor.current = userId;
+      applyPreference(result.data.theme);
+    },
+    [applyPreference],
+  );
+
+  useEffect(() => {
+    if (!uid) {
+      syncedFor.current = null;
+      return;
+    }
+    let cancelled = false;
+    void pull(uid, () => cancelled);
+    return () => {
+      cancelled = true;
+    };
+  }, [uid, pull]);
+
+  useFocusRefresh(Boolean(uid), () => {
+    if (uid) void pull(uid, () => false);
+  });
+
+  const setPreference = useCallback(
+    (next: ThemePreference) => {
+      applyPreference(next);
+      if (uid && syncedFor.current === uid) queuePreferences(uid, { theme: next });
+    },
+    [applyPreference, uid],
+  );
 
   const toggle = useCallback(() => {
     setPreference(resolved === "night" ? "day" : "night");

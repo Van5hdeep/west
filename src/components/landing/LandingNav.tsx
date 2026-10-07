@@ -4,10 +4,13 @@ import { useEffect, useState } from "react";
 
 import { WestWordmark } from "@/components/brand/WestWordmark";
 import { Button } from "@/components/ui/button";
+import { UserAvatar } from "@/components/auth/UserAvatar";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { useAuth } from "@/lib/auth-store";
 import { cn } from "@/lib/utils";
 
 import { explore } from "./links";
+import { TryWestLink } from "./TryWestLink";
 
 const LINKS = [
   { label: "How it works", href: "#how" },
@@ -17,6 +20,7 @@ const LINKS = [
 export function LandingNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { status, user, profile, displayName } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -62,13 +66,27 @@ export function LandingNav() {
         </nav>
 
         <div className="flex items-center gap-2">
+          {status === "signed-in" && user && (
+            <Link
+              {...explore()}
+              aria-label={`Open WEST as ${displayName}`}
+              className="hidden rounded-full sm:inline-flex"
+            >
+              <UserAvatar
+                src={
+                  profile?.avatar_url ?? (user.user_metadata as { avatar_url?: string }).avatar_url
+                }
+                name={displayName}
+              />
+            </Link>
+          )}
           <Button
             asChild
             size="lg"
             className="hidden sm:inline-flex"
             trailingIcon={<ArrowUpRight />}
           >
-            <Link {...explore()}>Explore hackathons</Link>
+            <TryWestLink>Try WEST</TryWestLink>
           </Button>
           <Button
             variant="ghost"
@@ -106,7 +124,7 @@ export function LandingNav() {
             </SheetClose>
           </nav>
           <Button asChild size="lg" className="mt-6 w-full" trailingIcon={<ArrowUpRight />}>
-            <Link {...explore()}>Explore hackathons</Link>
+            <TryWestLink>Try WEST</TryWestLink>
           </Button>
         </SheetContent>
       </Sheet>

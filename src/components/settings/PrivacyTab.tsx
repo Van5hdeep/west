@@ -12,10 +12,12 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/lib/auth-store";
 import { clearRecent } from "@/lib/recent-store";
 import { useSaved } from "@/lib/saved-store";
 import { usePreferences } from "@/lib/preferences-store";
 import { useTheme } from "@/lib/theme";
+import { fetchAccountExport } from "@/lib/user-data/account-export";
 
 import { SettingsRow } from "./SettingsRow";
 
@@ -51,11 +53,20 @@ export function PrivacyTab() {
   const { savedIds, clearAll, resetAlertOffsets } = useSaved();
   const { reset: resetPrefs } = usePreferences();
   const { setPreference } = useTheme();
+  const { status } = useAuth();
+  const signedIn = status === "signed-in";
+  const where = signedIn ? "this browser and your account" : "this browser";
   const [confirm, setConfirm] = useState<Confirm | null>(null);
 
-  const exportData = () => {
+  const exportData = async () => {
     const date = new Date().toISOString().slice(0, 10);
-    const blob = new Blob([JSON.stringify(collectLocalData(), null, 2)], {
+    const data = collectLocalData();
+    if (signedIn) {
+      const account = await fetchAccountExport();
+      if (account.ok) data["account"] = account.data;
+      else toast.error("Could not read your account data, so the file has this browser only.");
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
       type: "application/json",
     });
     const url = URL.createObjectURL(blob);
@@ -86,10 +97,10 @@ export function PrivacyTab() {
   const actions: { label: string; description: string; confirm: Confirm }[] = [
     {
       label: "Clear saved hackathons",
-      description: `Removes all ${savedIds.length} saved hackathons from this browser.`,
+      description: `Removes all ${savedIds.length} saved hackathons from ${where}.`,
       confirm: {
         title: "Clear saved hackathons?",
-        body: `This removes all ${savedIds.length} saved hackathons from this browser. This can't be undone.`,
+        body: `This removes all ${savedIds.length} saved hackathons (and their stars) from ${where}. This can't be undone.`,
         action: "Clear saved",
         run: () => {
           clearAll();
@@ -102,7 +113,7 @@ export function PrivacyTab() {
       description: "Removes the list of hackathons you opened.",
       confirm: {
         title: "Clear recently viewed?",
-        body: "This removes the list of hackathons you opened recently from this browser.",
+        body: `This removes the list of hackathons you opened recently from ${where}.`,
         action: "Clear history",
         run: () => {
           clearRecent();
@@ -115,7 +126,7 @@ export function PrivacyTab() {
       description: "Theme, density, defaults and reminders go back to their original settings.",
       confirm: {
         title: "Reset all preferences?",
-        body: "Theme, density, defaults and reminders go back to their original settings. Saved events are kept.",
+        body: `Theme, density, defaults and reminders go back to their original settings${signedIn ? " on every device" : ""}. Saved events are kept.`,
         action: "Reset preferences",
         run: () => {
           resetPrefs();
@@ -131,8 +142,19 @@ export function PrivacyTab() {
     <div>
       <SettingsRow label="Your data">
         <p className="max-w-[56ch] text-[14px] leading-relaxed text-muted-foreground">
-          WEST has no accounts. Your saved events, preferences and recently viewed list live only in
-          this browser. Clearing your browser data removes them.
+          {signedIn ? (
+            <>
+              Your saved and starred hackathons, settings, theme and recently viewed list are stored
+              in your WEST account and cached in this browser. Your location, notification history
+              and sidebar state stay only on this device.
+            </>
+          ) : (
+            <>
+              Your saved events, stars, preferences and recently viewed list live only in this
+              browser. Clearing your browser data removes them. Sign in from Account to keep them on
+              every device.
+            </>
+          )}
         </p>
       </SettingsRow>
 
@@ -148,9 +170,9 @@ export function PrivacyTab() {
 
       <SettingsRow
         label="Export my data"
-        description="A JSON file of everything WEST keeps in this browser."
+        description={`A JSON file of everything WEST keeps in ${where}.`}
       >
-        <Button variant="secondary" onClick={exportData}>
+        <Button variant="secondary" onClick={() => void exportData()}>
           Export my data
         </Button>
       </SettingsRow>

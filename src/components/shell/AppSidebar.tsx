@@ -24,6 +24,7 @@ import {
 import { useSaved } from "@/lib/saved-store";
 import { cn } from "@/lib/utils";
 
+import { AccountMenu } from "./AccountMenu";
 import { IndexStatusCard } from "./IndexStatusCard";
 import { isNavItemActive, NAV_GROUPS, THEME_ITEMS, type NavItem } from "./nav-config";
 import { useCommandPalette } from "./palette-context";
@@ -132,7 +133,7 @@ function ThemesMenu({ location }: { location: ReturnType<typeof useLocationForNa
 
 export function AppSidebar() {
   const location = useLocationForNav();
-  const { savedIds } = useSaved();
+  const { savedIds, starredIds } = useSaved();
   const { setOpen: openPalette } = useCommandPalette();
   const { state } = useSidebar();
 
@@ -172,7 +173,11 @@ export function AppSidebar() {
                   key={item.id}
                   item={item}
                   active={isNavItemActive(item, location)}
-                  {...(item.badge === "saved" ? { count: savedIds.length } : {})}
+                  {...(item.badge === "saved"
+                    ? { count: savedIds.length }
+                    : item.badge === "starred"
+                      ? { count: starredIds.length }
+                      : {})}
                 />
               ))}
               {group.id === "browse" && <ThemesMenu location={location} />}
@@ -183,20 +188,7 @@ export function AppSidebar() {
 
       <SidebarFooter className="gap-3 p-4 group-data-[collapsible=icon]:px-2">
         <IndexStatusCard />
-        <Link
-          to="/soon/$feature"
-          params={{ feature: "accounts" }}
-          className="flex items-center gap-3 rounded-[10px] p-1.5 transition-colors hover:bg-secondary"
-        >
-          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-[12px] font-semibold">
-            G
-          </span>
-          <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-            <span className="block text-[14px] font-medium leading-tight">Guest</span>
-            <span className="block text-[12px] leading-tight text-muted-foreground">Sign in</span>
-          </span>
-          <SoonBadge />
-        </Link>
+        <AccountMenu />
       </SidebarFooter>
     </Sidebar>
   );

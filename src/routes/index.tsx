@@ -18,7 +18,10 @@ export const Route = createFileRoute("/")({
       },
     ],
     // The poster is the LCP image: start fetching it before the page script runs.
-    links: [{ rel: "preload", as: "image", href: "/globe/poster.webp", type: "image/webp" }],
+    links: [
+      { rel: "preload", as: "image", href: "/globe/poster.webp", type: "image/webp" },
+      { rel: "preload", as: "image", href: "/globe/earth-mask.webp", type: "image/webp" },
+    ],
   }),
   component: LandingPage,
 });

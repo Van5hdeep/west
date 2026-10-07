@@ -11,10 +11,12 @@ type WestWordmarkProps = {
   style?: CSSProperties;
 };
 
-const GLOW = "drop-shadow(0 0 12px var(--glow)) drop-shadow(0 0 40px var(--glow))";
+/** A soft halo: a tight rim keeps the edges crisp, one wide low-alpha bloom adds the neon. */
+const GLOW =
+  "drop-shadow(0 0 1px oklch(0.92 0.1 140 / 0.3)) drop-shadow(0 0 22px oklch(0.86 0.21 140 / 0.16))";
 
 /**
- * The WEST logo drawn as a CSS mask over `fill`, so it can take any color, a gradient or a glow.
+ * The WEST logo (vector, traced from west-logo.png) drawn as a CSS mask over `fill`, so it can take any color, a gradient or a glow.
  * Size it with a width (or height) class; the aspect ratio of the artwork is fixed.
  */
 export function WestWordmark({ className, fill, glow = false, style }: WestWordmarkProps) {
@@ -26,8 +28,8 @@ export function WestWordmark({ className, fill, glow = false, style }: WestWordm
       className={cn("block aspect-[2170/725] w-full", !glow && className)}
       style={{
         background: fill ?? "currentColor",
-        WebkitMaskImage: "url(/west-logo-mask.png)",
-        maskImage: "url(/west-logo-mask.png)",
+        WebkitMaskImage: "url(/west-logo.svg)",
+        maskImage: "url(/west-logo.svg)",
         WebkitMaskRepeat: "no-repeat",
         maskRepeat: "no-repeat",
         WebkitMaskSize: "contain",

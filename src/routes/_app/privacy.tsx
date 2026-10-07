@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_app/privacy")({
       {
         name: "description",
         content:
-          "WEST has no accounts. Saved hackathons, preferences and history stay in your browser.",
+          "WEST needs a free account. Your list and settings are stored in your account; location and notification history stay on your device.",
       },
       { property: "og:title", content: "Privacy — WEST" },
       {
@@ -24,9 +24,22 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     title: "Your data",
     body: (
       <>
-        WEST has no accounts. Your saved events, preferences and recently viewed list live only in
-        this browser. Clearing your browser data removes them. Nothing about them is sent to a
-        server.
+        Using WEST needs a free account (Google or email). Your saved events, stars, preferences and
+        recently viewed list are kept in that account, with a cached copy in this browser.
+      </>
+    ),
+  },
+  {
+    title: "What your account stores",
+    body: (
+      <>
+        WEST stores your name and email (and, with Google, your Google profile picture), your saved
+        and starred hackathons with a small copy of each (title, link and closing date), your
+        settings and theme, and your recently viewed list. They are kept in a Supabase database and
+        are readable only by you: every row is locked to your account. Google sign-in shares only
+        your name, email and picture with WEST, never your Google password. You can export all of
+        it, or delete your account and everything in it, under Settings. Your location, notification
+        history and sidebar state are never uploaded; they stay on your device.
       </>
     ),
   },

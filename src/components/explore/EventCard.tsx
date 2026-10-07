@@ -3,6 +3,7 @@ import { ArrowUpRight, Globe, MapPin, Trophy } from "lucide-react";
 
 import { SourceLogo } from "@/components/west/SourceLogo";
 import { SaveButton } from "@/components/west/SaveButton";
+import { StarButton } from "@/components/west/StarButton";
 import type { Opportunity } from "@/data/opportunities";
 import { cn } from "@/lib/utils";
 
@@ -122,7 +123,8 @@ export function EventCard({ event }: { event: Opportunity }) {
       <ThemeChips event={event} />
 
       <div className="relative z-10 mt-auto flex items-center gap-2 border-t border-border pt-3.5">
-        <SaveButton id={event.id} size="icon" />
+        <SaveButton id={event.id} event={event} size="icon" />
+        <StarButton id={event.id} event={event} size="icon" />
         <CalendarButton event={event} />
         <Link
           to="/event/$eventId"

@@ -7,15 +7,19 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AuthProvider } from "@/lib/auth-store";
 import { SavedProvider } from "@/lib/saved-store";
+import { GlobeProvider } from "@/components/globe/GlobeProvider";
+import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
+import { LocationProvider } from "@/lib/location-store";
 import { PreferencesProvider } from "@/lib/preferences-store";
 import { ThemeProvider, THEME_INIT_SCRIPT } from "@/lib/theme";
+import { UserDataSync } from "@/lib/user-data/UserDataSync";
 
 function NotFoundComponent() {
   return (
@@ -44,9 +48,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -98,7 +99,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -127,15 +130,23 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <SavedProvider>
-          <PreferencesProvider>
-            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-            <Outlet />
-            <Toaster />
-          </PreferencesProvider>
-        </SavedProvider>
-      </ThemeProvider>
+      <AuthProvider>
+        <ThemeProvider>
+          <SavedProvider>
+            <PreferencesProvider>
+              <LocationProvider>
+                {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+                <GlobeProvider>
+                  <Outlet />
+                </GlobeProvider>
+                <SmoothScroll />
+                <UserDataSync />
+                <Toaster />
+              </LocationProvider>
+            </PreferencesProvider>
+          </SavedProvider>
+        </ThemeProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

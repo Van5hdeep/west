@@ -1,16 +1,20 @@
 import { Bookmark } from "lucide-react";
 import { toast } from "sonner";
 
+import type { Opportunity } from "@/data/opportunities";
 import { cn } from "@/lib/utils";
 import { useSaved } from "@/lib/saved-store";
 
 export function SaveButton({
   id,
+  event,
   size = "default",
   savedLabel = "Saved",
   className,
 }: {
   id: string;
+  /** Pass it when you have it: a small copy is kept with the saved event for the account. */
+  event?: Opportunity;
   size?: "default" | "icon";
   savedLabel?: string;
   className?: string;
@@ -27,7 +31,7 @@ export function SaveButton({
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        toggleSaved(id);
+        toggleSaved(id, event);
         toast(saved ? "Removed from saved" : "Saved");
       }}
       className={cn(

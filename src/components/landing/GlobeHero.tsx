@@ -2,21 +2,17 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useMotionValueEvent, useScroll, useTransform, useVelocity } from "motion/react";
 import { ArrowDown, ArrowUpRight, CalendarClock, Globe2, Radio, Tags } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { WestWordmark } from "@/components/brand/WestWordmark";
 import { Button } from "@/components/ui/button";
+import { useGlobe } from "@/components/globe/GlobeProvider";
 import { fetchCrawlerStatus } from "@/lib/api";
 
 import { FeatureChip } from "./FeatureChip";
 import { explore } from "./links";
-import type { GlobeHandle } from "./globe/GlobeCanvas";
-import { StarField } from "./StarField";
-import { useLandingStatic } from "./use-landing-static";
-
-const GlobeCanvas = lazy(() =>
-  import("./globe/GlobeCanvas").then((m) => ({ default: m.GlobeCanvas })),
-);
+import { TryWestLink } from "./TryWestLink";
+import { useSpinBoost } from "./use-spin-boost";
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Progress of p through [a, b], clamped to 0..1. */
@@ -35,19 +31,15 @@ const dimFor = (p: number) => 1 - 0.3 * seg(p, 0.65, 0.85) - 0.5 * seg(p, 0.85, 
 const sinkFor = (p: number) => 0.08 * seg(p, 0.65, 0.85);
 const dollyFor = (p: number) => 1 + 0.06 * seg(p, 0, 0.45);
 
-const BOOST_TAU = 0.13; // seconds; the scroll-velocity boost is gone after ~400 ms
-
 export function GlobeHero() {
-  const reduced = useLandingStatic();
-  const [armed, setArmed] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [fallback, setFallback] = useState(false);
-  const isStatic = reduced || fallback;
+  // The Earth itself lives in <GlobeProvider>; this hero only steers it as you scroll.
+  const { handleRef, readyKey, staticMode: isStatic, globeOpacity, horizon } = useGlobe();
 
   const wrapperRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const globeRef = useRef<GlobeHandle>(null);
-  const boost = useRef({ value: 0, frame: 0, last: 0 });
+  const applyRef = useRef<() => void>(() => {});
+  // Scroll-velocity boost: gone ~400 ms after scrolling stops.
+  const boost = useSpinBoost(() => applyRef.current());
 
   const { scrollYProgress: progress } = useScroll({
     target: wrapperRef,
@@ -57,55 +49,28 @@ export function GlobeHero() {
   const velocity = useVelocity(scrollY);
 
   const apply = useCallback(() => {
-    const globe = globeRef.current;
+    const globe = handleRef.current;
     if (!globe) return;
     const p = progress.get();
     const stageHeight = stageRef.current?.clientHeight ?? 0;
-    globe.setTargetSpeed(speedFor(p) + boost.current.value);
+    globe.setTargetSpeed(speedFor(p) + boost.get());
     globe.setGlow(glowFor(p));
     globe.setDim(dimFor(p));
     globe.setOffsetY(sinkFor(p) * stageHeight);
     globe.setScale(dollyFor(p));
-  }, [progress]);
+  }, [progress, boost, handleRef]);
+  applyRef.current = apply;
+
+  // The canvas may finish loading after this hero mounted (or already be running from the auth page).
+  useEffect(() => {
+    apply();
+  }, [readyKey, apply]);
 
   useMotionValueEvent(progress, "change", apply);
 
   useMotionValueEvent(velocity, "change", (v) => {
-    const b = boost.current;
-    b.value = Math.max(b.value, Math.min(Math.abs(v) / 2000, 1));
-    if (b.frame) return;
-    b.last = 0;
-    const tick = (time: number) => {
-      const dt = b.last ? (time - b.last) / 1000 : 0;
-      b.last = time;
-      b.value *= Math.exp(-dt / BOOST_TAU);
-      if (b.value < 0.01) {
-        b.value = 0;
-        b.frame = 0;
-      } else {
-        b.frame = requestAnimationFrame(tick);
-      }
-      apply();
-    };
-    b.frame = requestAnimationFrame(tick);
+    boost.push(Math.max(boost.get(), Math.min(Math.abs(v) / 2000, 1)));
   });
-
-  useEffect(() => {
-    const b = boost.current;
-    return () => cancelAnimationFrame(b.frame);
-  }, []);
-
-  // Load the WebGL bundle after first paint so the poster stays the LCP element.
-  useEffect(() => {
-    if (reduced) return;
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(() => setArmed(true))
-      : (window.setTimeout(() => setArmed(true), 200) as unknown as number);
-    return () => {
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
-    };
-  }, [reduced]);
 
   const { data: stats } = useQuery({ queryKey: ["crawler-status"], queryFn: fetchCrawlerStatus });
   const indexed = stats?.indexed ? `${Math.floor(stats.indexed / 10) * 10}+` : "400+";
@@ -120,7 +85,22 @@ export function GlobeHero() {
   const exitScale = useTransform(progress, [0.65, 0.85], [1, 1.6]);
   const exitOpacity = useTransform(progress, [0.65, 0.85], [1, 0]);
   const exitBlur = useTransform(progress, [0.65, 0.85], [0, 8]);
-  const exitFilter = useTransform(exitBlur, (b) => `blur(${b}px)`);
+  // "none" at rest so the wordmark is not kept in a filtered (resampled) layer.
+  const exitFilter = useTransform(exitBlur, (b) => (b > 0 ? `blur(${b}px)` : "none"));
+  // As the act ends the Earth and its horizon glow fade into the star field, so there is no seam
+  // where Act 2 begins. Without the pinned scroll story the fade follows the page scroll instead.
+  const fadeEarth = useCallback(() => {
+    const out = isStatic
+      ? seg(scrollY.get(), window.innerHeight * 0.5, window.innerHeight)
+      : seg(progress.get(), 0.8, 1);
+    globeOpacity.set(1 - out);
+    horizon.set(1 - out);
+  }, [isStatic, scrollY, progress, globeOpacity, horizon]);
+  useMotionValueEvent(progress, "change", fadeEarth);
+  useMotionValueEvent(scrollY, "change", fadeEarth);
+  useEffect(() => {
+    fadeEarth();
+  }, [fadeEarth]);
 
   const chipProgress = isStatic ? undefined : progress;
 
@@ -130,44 +110,12 @@ export function GlobeHero() {
       className={isStatic ? "relative h-[100svh]" : "relative h-[320vh]"}
       aria-labelledby="landing-title"
     >
-      <div
+      <motion.div
         ref={stageRef}
         className={
           isStatic ? "relative h-full overflow-hidden" : "sticky top-0 h-[100svh] overflow-hidden"
         }
-        style={{
-          background:
-            "radial-gradient(120% 90% at 50% 100%, oklch(0.20 0.04 150) 0%, oklch(0.08 0.01 160) 70%)",
-        }}
       >
-        <StarField {...(isStatic ? {} : { progress })} />
-
-        {/* The poster is the LCP element and also the no-WebGL / reduced-motion state. */}
-        <img
-          src="/globe/poster.webp"
-          alt=""
-          fetchPriority="high"
-          decoding="async"
-          className="pointer-events-none absolute inset-0 size-full object-cover object-bottom transition-opacity duration-300"
-          style={{ opacity: ready && !isStatic ? 0 : 1 }}
-        />
-        {armed && !isStatic && (
-          <Suspense fallback={null}>
-            <GlobeCanvas
-              ref={globeRef}
-              className="absolute inset-0"
-              onReady={() => {
-                setReady(true);
-                apply();
-              }}
-              onFallback={() => {
-                setFallback(true);
-                setReady(false);
-              }}
-            />
-          </Suspense>
-        )}
-
         <h1 id="landing-title" className="sr-only">
           WEST — every open hackathon in one index
         </h1>
@@ -239,13 +187,13 @@ export function GlobeHero() {
           style={isStatic ? {} : { opacity: fade }}
         >
           <Button asChild size="lg" trailingIcon={<ArrowUpRight />}>
-            <Link {...explore()}>Explore hackathons</Link>
+            <TryWestLink>Try WEST</TryWestLink>
           </Button>
           <span className="text-eyebrow inline-flex items-center gap-2 text-white/60">
             Scroll <ArrowDown className="size-3.5 motion-safe:animate-bounce" />
           </span>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }

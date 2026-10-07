@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { CalendarButton } from "@/components/explore/CalendarButton";
 import { IridescentBackdrop } from "@/components/explore/IridescentBackdrop";
 import { SaveButton } from "@/components/west/SaveButton";
+import { StarButton } from "@/components/west/StarButton";
 import { Button } from "@/components/ui/button";
 import type { Opportunity } from "@/data/opportunities";
 import { closingDate } from "@/lib/event-facets";
@@ -46,7 +47,8 @@ export function EventHero({ event }: { event: Opportunity }) {
               Register on {event.source}
             </a>
           </Button>
-          <SaveButton id={event.id} className="h-11 px-5" />
+          <SaveButton id={event.id} event={event} className="h-11 px-5" />
+          <StarButton id={event.id} event={event} className="h-11 px-5" />
           <CalendarButton event={event} size="default" className="h-11 px-5" />
           <button
             type="button"

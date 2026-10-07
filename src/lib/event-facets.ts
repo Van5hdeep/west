@@ -127,7 +127,8 @@ export function inferCountry(location: string | undefined, explicit?: string | u
   return canonicalCountry(location.split(",").at(-1));
 }
 
-export const LOCATION_SCOPES = ["India", "Outside India", "Online"] as const;
+/** "Nearby" needs the person's location, so it is matched in `filterOpportunities`, not here. */
+export const LOCATION_SCOPES = ["Nearby", "India", "Outside India", "Online"] as const;
 
 export function matchesLocationScope(
   event: { mode: string; country?: string | undefined; location: string },
@@ -137,6 +138,7 @@ export function matchesLocationScope(
   if (scope === "Online") return event.mode === "Online" || event.mode === "Hybrid";
   if (scope === "India") return country === "India";
   if (scope === "Outside India") return Boolean(country) && country !== "India";
+  if (scope === "Nearby") return false;
   return true;
 }
 

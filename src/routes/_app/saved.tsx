@@ -1,8 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarPlus, Download, Info, LayoutGrid, List } from "lucide-react";
-import { useMemo, useState } from "react";
+import { CalendarPlus, Download, Info, LayoutGrid, List, Star } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { NowProvider } from "@/components/explore/Countdown";
 import { EventCard } from "@/components/explore/EventCard";
@@ -10,12 +11,14 @@ import { EventRow } from "@/components/explore/EventRow";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { searchOpportunities } from "@/lib/api";
+import { useAuth } from "@/lib/auth-store";
 import { downloadIcs } from "@/lib/calendar";
 import { filterOpportunities } from "@/lib/opportunities";
 import { closedSavedIds, groupSaved } from "@/lib/saved-groups";
 import { useSaved } from "@/lib/saved-store";
 
 export const Route = createFileRoute("/_app/saved")({
+  validateSearch: z.object({ show: z.enum(["starred"]).optional().catch(undefined) }),
   head: () => ({
     meta: [
       { title: "Saved — WEST" },
@@ -41,9 +44,54 @@ function download(filename: string, text: string, type: string) {
   URL.revokeObjectURL(url);
 }
 
+const NUDGE_KEY = "west.nudge.sync";
+
+/** Guests with a few saves are offered an account; dismissing it is remembered on this device. */
+function SyncNudge() {
+  const [hidden, setHidden] = useState(true);
+  useEffect(() => {
+    try {
+      setHidden(localStorage.getItem(NUDGE_KEY) !== null);
+    } catch {
+      setHidden(true);
+    }
+  }, []);
+  if (hidden) return null;
+  const dismiss = () => {
+    setHidden(true);
+    try {
+      localStorage.setItem(NUDGE_KEY, "1");
+    } catch {
+      /* storage unavailable */
+    }
+  };
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-signal/30 bg-signal-soft px-4 py-3 text-[14px]">
+      <span className="flex-1">
+        <strong className="font-medium">Keep these on every device.</strong>{" "}
+        <span className="text-muted-foreground">
+          A free account saves your list, stars and settings.
+        </span>
+      </span>
+      <Button asChild size="sm">
+        <Link to="/signup" search={{ redirect: "/saved" }}>
+          Create account
+        </Link>
+      </Button>
+      <Button variant="ghost" size="sm" onClick={dismiss}>
+        Not now
+      </Button>
+    </div>
+  );
+}
+
 function SavedPage() {
-  const { savedIds, clearIds, alertOffsets } = useSaved();
+  const { savedIds, starredIds, clearIds, alertOffsets } = useSaved();
+  const { status } = useAuth();
+  const { show } = Route.useSearch();
+  const navigate = useNavigate();
   const [view, setView] = useState<"list" | "grid">("list");
+  const onlyStarred = show === "starred";
 
   const index = useQuery({
     queryKey: ["opportunities", "all"],
@@ -56,7 +104,9 @@ function SavedPage() {
     const wanted = new Set(savedIds);
     return open.filter((event) => wanted.has(event.id));
   }, [open, savedIds]);
-  const groups = useMemo(() => groupSaved(saved), [saved]);
+  const allGroups = useMemo(() => groupSaved(saved, new Date(), starredIds), [saved, starredIds]);
+  const groups = onlyStarred ? allGroups.filter((group) => group.id === "starred") : allGroups;
+  const shown = groups.reduce((sum, group) => sum + group.items.length, 0);
 
   // Only claim something closed once the index has actually loaded.
   const closed = index.data ? closedSavedIds(savedIds, new Set(open.map((event) => event.id))) : [];
@@ -69,7 +119,9 @@ function SavedPage() {
 
   const exportJson = () => {
     const date = new Date().toISOString().slice(0, 10);
-    download(`west-saved-${date}.json`, JSON.stringify(saved, null, 2), "application/json");
+    const starred = new Set(starredIds);
+    const rows = saved.map((event) => ({ ...event, starred: starred.has(event.id) }));
+    download(`west-saved-${date}.json`, JSON.stringify(rows, null, 2), "application/json");
     toast.success("Your saved list was downloaded");
   };
 
@@ -78,18 +130,52 @@ function SavedPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-[clamp(28px,3.4vw,40px)] font-normal leading-[1.05] tracking-[-0.03em]">
-            Saved{" "}
+            {onlyStarred ? "Starred" : "Saved"}{" "}
             <span className="ml-1 font-mono text-[18px] font-normal text-muted-foreground">
-              {savedIds.length}
+              {onlyStarred ? starredIds.length : savedIds.length}
             </span>
           </h1>
           <p className="mt-2 text-[14px] text-muted-foreground">
-            Grouped by when registration closes. Stored only in this browser.
+            {onlyStarred
+              ? "The hackathons you marked as important."
+              : "Starred first, then grouped by when registration closes."}{" "}
+            {status === "signed-in"
+              ? "Synced to your account."
+              : status === "disabled"
+                ? "Stored only in this browser."
+                : "Stored only in this browser. Sign in to keep them on every device."}
           </p>
         </div>
 
         {saved.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
+            <ToggleGroup
+              type="single"
+              value={onlyStarred ? "starred" : "all"}
+              onValueChange={(next) =>
+                next &&
+                void navigate({
+                  to: "/saved",
+                  search: next === "starred" ? { show: "starred" } : {},
+                  replace: true,
+                })
+              }
+              aria-label="Show"
+              className="rounded-full border border-border bg-card p-1"
+            >
+              <ToggleGroupItem
+                value="all"
+                className="h-8 rounded-full px-3 text-[13px] data-[state=on]:bg-signal-soft data-[state=on]:text-signal"
+              >
+                All
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value="starred"
+                className="h-8 gap-1.5 rounded-full px-3 text-[13px] data-[state=on]:bg-signal-soft data-[state=on]:text-signal"
+              >
+                <Star className="size-3.5" /> Starred
+              </ToggleGroupItem>
+            </ToggleGroup>
             <ToggleGroup
               type="single"
               value={view}
@@ -138,15 +224,30 @@ function SavedPage() {
         </div>
       )}
 
+      {status === "guest" && savedIds.length >= 3 && <SyncNudge />}
+
       {index.isLoading ? (
         <p className="text-[14px] text-muted-foreground">Loading your saved hackathons…</p>
+      ) : saved.length > 0 && onlyStarred && shown === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-surface px-6 py-16 text-center">
+          <h2 className="font-display text-[22px] font-normal tracking-[-0.02em]">
+            Nothing starred yet
+          </h2>
+          <p className="max-w-md text-[14px] text-muted-foreground">
+            Tap the star on any hackathon to pin it here. Starring one that isn't saved saves it
+            too.
+          </p>
+          <Button asChild variant="secondary" className="mt-2">
+            <Link to="/saved">Show all saved</Link>
+          </Button>
+        </div>
       ) : saved.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-surface px-6 py-16 text-center">
           <h2 className="font-display text-[22px] font-normal tracking-[-0.02em]">
             Nothing saved yet
           </h2>
           <p className="max-w-md text-[14px] text-muted-foreground">
-            Tap the bookmark on any hackathon to keep it here. Saved events stay in this browser.
+            Tap the bookmark on any hackathon to keep it here.
           </p>
           <Button asChild size="lg" className="mt-2">
             <Link to="/explore">Explore hackathons</Link>

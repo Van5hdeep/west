@@ -20,13 +20,22 @@ const LIST_KEYS = [
 export function activeFilters(
   search: ExploreSearch,
   update: (patch: Partial<ExploreSearch>) => void,
+  /** The person's city, for the "Nearby" chip. */
+  place?: string | undefined,
 ): ActiveFilter[] {
   const out: ActiveFilter[] = [];
   for (const key of LIST_KEYS) {
     for (const value of search[key]) {
       out.push({
         key: `${key}:${value}`,
-        label: key === "location" ? `Near ${value}` : value,
+        label:
+          key === "location"
+            ? `Near ${value}`
+            : key === "region" && value === "Nearby"
+              ? place
+                ? `Near ${place}`
+                : "Nearby"
+              : value,
         remove: () =>
           update({ [key]: search[key].filter((v) => v !== value) } as Partial<ExploreSearch>),
       });

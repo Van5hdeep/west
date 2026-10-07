@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useReducedMotionSafe } from "@/components/motion/use-reduced-motion-safe";
 import { SaveButton } from "@/components/west/SaveButton";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { Opportunity } from "@/data/opportunities";
 import { cn } from "@/lib/utils";
 
+import { BannerImage } from "./BannerImage";
 import { CountdownBadge } from "./Countdown";
 import { placeOf } from "./EventCard";
 import { IridescentBackdrop } from "./IridescentBackdrop";
@@ -18,10 +19,12 @@ const DELAY = 3000;
 
 export function TrendingBanner({ events }: { events: Opportunity[] }) {
   const reduced = useReducedMotionSafe();
+  // Autoplay holds while a slide's picture is enlarged.
+  const [zoomed, setZoomed] = useState(false);
   const [viewportRef, api] = useEmblaCarousel({ loop: true, align: "start" });
   const { handlers, running, index, epoch } = useAutoplay(api, {
     delay: DELAY,
-    disabled: reduced || events.length < 2,
+    disabled: reduced || events.length < 2 || zoomed,
   });
 
   const prev = useCallback(() => api?.scrollPrev(), [api]);
@@ -65,10 +68,13 @@ export function TrendingBanner({ events }: { events: Opportunity[] }) {
               className="relative h-[460px] min-w-0 shrink-0 grow-0 basis-full sm:h-[320px]"
             >
               <IridescentBackdrop seed={event.id} className="absolute inset-0" />
+              {event.image && (
+                <BannerImage src={event.image} name={event.name} onOpenChange={setZoomed} />
+              )}
               <div className="relative flex h-full flex-col justify-between gap-4 p-6 pb-[72px] sm:p-10">
                 <div className="flex items-start justify-between gap-4">
                   <p className="text-eyebrow text-foreground/80">Trending · {event.source}</p>
-                  <SaveButton id={event.id} size="icon" />
+                  <SaveButton id={event.id} event={event} size="icon" />
                 </div>
 
                 <div className="max-w-[44rem]">

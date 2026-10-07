@@ -1,44 +1,25 @@
-import { useEffect, useRef, useState } from "react";
-
 import type { Opportunity } from "@/data/opportunities";
-import type { ExploreView } from "@/lib/explore-search";
+import { PAGE_SIZE, type ExploreView } from "@/lib/explore-search";
 import { cn } from "@/lib/utils";
 
 import { EventCard } from "./EventCard";
 import { EventRow } from "./EventRow";
-
-const PAGE = 24;
+import { Pagination } from "./Pagination";
 
 type EventGridProps = {
   events: Opportunity[];
   view: ExploreView;
-  /** Changing this (a new filter set, say) starts again from the first page. */
-  resetKey: string;
+  /** 1-based page from the URL; out-of-range values show the nearest real page. */
+  page: number;
+  onPage: (page: number) => void;
 };
 
-/** Renders 24 at a time; a sentinel loads the next page as it scrolls into view. */
-export function EventGrid({ events, view, resetKey }: EventGridProps) {
-  const [count, setCount] = useState(PAGE);
-  const sentinel = useRef<HTMLDivElement>(null);
-
-  useEffect(() => setCount(PAGE), [resetKey]);
-
-  const remaining = events.length - count;
-
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el || remaining <= 0) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) setCount((c) => c + PAGE);
-      },
-      { rootMargin: "400px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [remaining]);
-
-  const visible = events.slice(0, count);
+/** One page of PAGE_SIZE events with numbered pages below. */
+export function EventGrid({ events, view, page, onPage }: EventGridProps) {
+  const totalPages = Math.max(1, Math.ceil(events.length / PAGE_SIZE));
+  const current = Math.min(Math.max(1, page), totalPages);
+  const start = (current - 1) * PAGE_SIZE;
+  const visible = events.slice(start, start + PAGE_SIZE);
 
   return (
     <div>
@@ -56,21 +37,14 @@ export function EventGrid({ events, view, resetKey }: EventGridProps) {
         ))}
       </ul>
 
-      {remaining > 0 ? (
-        <div ref={sentinel} className="mt-8 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setCount((c) => c + PAGE)}
-            className="h-11 cursor-pointer rounded-full border border-border bg-card px-6 text-[14px] font-medium transition-colors hover:border-signal/30"
-          >
-            Show more ({remaining})
-          </button>
-        </div>
-      ) : (
-        <p className="mt-8 text-center font-mono text-[12px] text-muted-foreground">
-          That is all {events.length} of them.
+      <div className="mt-10 space-y-3">
+        <Pagination page={current} total={totalPages} onPage={onPage} />
+        <p className="text-center font-mono text-[12px] text-muted-foreground">
+          {events.length <= PAGE_SIZE
+            ? `That is all ${events.length} of them.`
+            : `Showing ${start + 1}–${start + visible.length} of ${events.length}`}
         </p>
-      )}
+      </div>
     </div>
   );
 }

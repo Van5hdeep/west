@@ -90,3 +90,28 @@ describe("saved groups", () => {
     assert.deepEqual(closedSavedIds(["a", "b", "c"], new Set(["b"])), ["a", "c"]);
   });
 });
+
+describe("groupSaved with stars", () => {
+  it("pins starred events first and does not repeat them in a date group", () => {
+    const items = [make("soon", day(2)), make("later", day(60)), make("starred-late", day(90))];
+    const groups = groupSaved(items, NOW, ["starred-late"]);
+    assert.equal(groups[0]?.id, "starred");
+    assert.deepEqual(
+      groups[0]?.items.map((e) => e.id),
+      ["starred-late"],
+    );
+    const rest = groups.slice(1).flatMap((g) => g.items.map((e) => e.id));
+    assert.deepEqual(rest.sort(), ["later", "soon"]);
+  });
+  it("leaves closed starred events out", () => {
+    const groups = groupSaved([make("old", day(-3))], NOW, ["old"]);
+    assert.deepEqual(groups, []);
+  });
+  it("is unchanged without stars", () => {
+    const groups = groupSaved([make("a", day(2))], NOW);
+    assert.deepEqual(
+      groups.map((g) => g.id),
+      ["week"],
+    );
+  });
+});

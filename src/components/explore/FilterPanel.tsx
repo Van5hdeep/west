@@ -1,5 +1,5 @@
 import { LoaderCircle, MapPin, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -10,9 +10,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { FILTER_OPTIONS } from "@/data/opportunities";
-import { resolveLocation } from "@/lib/api";
 import { FEE_OPTIONS, HACKATHON_THEMES, LOCATION_SCOPES } from "@/lib/event-facets";
 import { exploreFilterCount, MODES, type ExploreSearch } from "@/lib/explore-search";
+import { NEARBY_KM } from "@/lib/geo";
+import { useUserLocation } from "@/lib/location-store";
 import { cn } from "@/lib/utils";
 
 type ListKey = "region" | "fee" | "themes" | "mode" | "technology" | "eligibility" | "registration";
@@ -53,65 +54,57 @@ function CheckRow({
 }
 
 function UseMyLocation({
-  city,
-  onCity,
+  nearbyOn,
+  onNearby,
 }: {
-  city: string | undefined;
-  onCity: (city: string | null) => void;
+  nearbyOn: boolean;
+  onNearby: (on: boolean) => void;
 }) {
-  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
+  const { location, status, request, clear } = useUserLocation();
+  const place = location?.city ?? location?.district;
 
-  const find = () => {
-    if (!navigator.geolocation) {
-      setStatus("error");
-      return;
-    }
-    setStatus("loading");
-    navigator.geolocation.getCurrentPosition(
-      async ({ coords }) => {
-        try {
-          const result = await resolveLocation(coords.latitude, coords.longitude);
-          onCity(result.city);
-          setStatus("idle");
-        } catch {
-          setStatus("error");
-        }
-      },
-      () => setStatus("error"),
-      { enableHighAccuracy: false, maximumAge: 300_000, timeout: 10_000 },
-    );
+  const find = async () => {
+    if (await request()) onNearby(true);
   };
 
   return (
     <div className="flex flex-wrap items-center gap-1.5 pt-1">
       <button
         type="button"
-        onClick={find}
-        disabled={status === "loading"}
-        title="Use your device location to show hackathons in your city"
+        onClick={() => (location ? onNearby(!nearbyOn) : void find())}
+        disabled={status === "locating"}
+        title={`Show hackathons within ${NEARBY_KM} km of you`}
         className={cn(
           "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 text-[13px] transition-colors hover:border-signal/30 disabled:cursor-wait disabled:opacity-70",
-          city && "border-signal/30 bg-signal-soft",
+          nearbyOn && location && "border-signal/30 bg-signal-soft",
         )}
       >
-        {status === "loading" ? (
+        {status === "locating" ? (
           <LoaderCircle className="size-3.5 animate-spin" />
         ) : (
           <MapPin className="size-3.5" />
         )}
-        {status === "loading" ? "Finding your city…" : city ? `Near ${city}` : "Use my location"}
+        {status === "locating"
+          ? "Finding you…"
+          : location
+            ? `Near ${place ?? "you"}`
+            : "Use my location"}
       </button>
-      {city && (
+      {location && (
         <button
           type="button"
-          aria-label="Clear location"
-          onClick={() => onCity(null)}
+          aria-label="Forget my location"
+          title="Forget my location"
+          onClick={() => {
+            clear();
+            onNearby(false);
+          }}
           className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
         >
           <X className="size-3.5" />
         </button>
       )}
-      {status === "error" && (
+      {(status === "denied" || status === "unavailable") && (
         <span className="basis-full text-[12px] text-warn">
           Allow location access to find hackathons near you.
         </span>
@@ -157,10 +150,19 @@ export function FilterPanel({ search, update, onClear, className }: FilterPanelP
 
       <div className="space-y-4 rounded-lg border border-border bg-card p-4">
         <Group title="Location">
-          {rows("region", LOCATION_SCOPES)}
+          {rows(
+            "region",
+            LOCATION_SCOPES.filter((scope) => scope !== "Nearby"),
+          )}
           <UseMyLocation
-            city={search.location[0]}
-            onCity={(city) => update({ location: city ? [city] : [] })}
+            nearbyOn={search.region.includes("Nearby")}
+            onNearby={(on) =>
+              update({
+                region: on
+                  ? [...new Set([...search.region, "Nearby"])]
+                  : search.region.filter((r) => r !== "Nearby"),
+              })
+            }
           />
         </Group>
         <Group title="Registration fee">{rows("fee", FEE_OPTIONS)}</Group>

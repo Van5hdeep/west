@@ -1,3 +1,6 @@
+import { LoaderCircle, MapPin } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
@@ -9,6 +12,8 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { SORT_OPTIONS, type SortOption } from "@/data/opportunities";
 import { HACKATHON_THEMES, LOCATION_SCOPES } from "@/lib/event-facets";
+import { NEARBY_KM } from "@/lib/geo";
+import { useUserLocation } from "@/lib/location-store";
 import { usePreferences, type RegionDefault } from "@/lib/preferences-store";
 
 import { SettingsRow, useSavedToast } from "./SettingsRow";
@@ -18,9 +23,55 @@ export function PreferencesTab() {
   const { prefs, updateDefaults } = usePreferences();
   const saved = useSavedToast();
   const { defaults } = prefs;
+  const { location, status, request, clear } = useUserLocation();
 
   return (
     <div>
+      <SettingsRow
+        label="Your location"
+        description={`Used for Nearby: in-person hackathons within ${NEARBY_KM} km. Kept only in this browser.`}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-2 inline-flex items-center gap-1.5 text-[14px]">
+            <MapPin className="size-4 text-muted-foreground" />
+            {location
+              ? [location.city, location.state, location.country].filter(Boolean).join(", ") ||
+                "Location saved"
+              : "Not set"}
+          </span>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={status === "locating"}
+            onClick={async () => {
+              if (await request()) saved();
+            }}
+          >
+            {status === "locating" && <LoaderCircle className="animate-spin" />}
+            {location ? "Update" : "Use my location"}
+          </Button>
+          {location && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                clear();
+                if (defaults.region === "Nearby") updateDefaults({ region: "Any" });
+                saved();
+              }}
+            >
+              Forget
+            </Button>
+          )}
+          {(status === "denied" || status === "unavailable") && (
+            <p className="basis-full text-[12px] text-warn">
+              Your browser blocked location for this site. Allow it in the site settings, then try
+              again.
+            </p>
+          )}
+        </div>
+      </SettingsRow>
+
       <SettingsRow
         label="Default location"
         description="Which hackathons Explore starts with."
@@ -39,7 +90,7 @@ export function PreferencesTab() {
           <SelectContent>
             {["Any", ...LOCATION_SCOPES].map((value) => (
               <SelectItem key={value} value={value}>
-                {value === "Any" ? "Anywhere" : value}
+                {value === "Any" ? "Anywhere" : value === "Nearby" ? "Near me" : value}
               </SelectItem>
             ))}
           </SelectContent>

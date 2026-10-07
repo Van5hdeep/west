@@ -176,7 +176,7 @@ export const FAQ: FaqEntry[] = [
     topic: "data",
     question: "What does WEST store about me?",
     answer:
-      "Nothing on a server. WEST has no accounts. Saved events, preferences and the recently viewed list live in this browser. Your location is used only when you press “Use my location”: the coordinates go to OpenStreetMap to find your city and are not stored. Read more on [Privacy](/privacy) or export everything under [Settings → Privacy & data](/settings?tab=privacy).",
+      "WEST needs a free account, so your name and email are stored with it. Saved and starred events, preferences, theme and the recently viewed list are stored in your account so they follow you across devices, and only you can read them (a cached copy stays in this browser). Your location is used only when you press “Use my location”: the coordinates go to OpenStreetMap to find your city and are not stored. Read more on [Privacy](/privacy) or export everything under [Settings → Privacy & data](/settings?tab=privacy).",
     keywords: ["data", "cookies", "tracking", "location", "gdpr"],
   },
   {
@@ -190,9 +190,17 @@ export const FAQ: FaqEntry[] = [
   {
     id: "accounts",
     topic: "community",
-    question: "Will there be accounts and team finding?",
+    question: "Do I need an account? Is there team finding?",
     answer:
-      "Planned. Accounts would let you sync saved hackathons across devices and get email digests; community features would build on them. Everything else works today without signing in.",
-    keywords: ["sign in", "login", "team", "community", "sync"],
+      "Yes, a free account (Google or email) is needed to use WEST. It syncs your saved and starred hackathons, settings and theme across devices. Create one on the [sign-up page](/signup) or manage it under [Settings → Account](/settings?tab=account). Team finding and community features are not built yet.",
+    keywords: ["sign in", "login", "team", "community", "sync", "account", "google"],
+  },
+  {
+    id: "delete-account",
+    topic: "data",
+    question: "How do I delete my account?",
+    answer:
+      "Open [Settings → Account](/settings?tab=account), scroll to Delete account and confirm by typing your email. Your account, saved and starred hackathons, settings and history are erased immediately. You can also export your data first under [Settings → Privacy & data](/settings?tab=privacy).",
+    keywords: ["delete", "remove", "account", "gdpr", "erase"],
   },
 ];

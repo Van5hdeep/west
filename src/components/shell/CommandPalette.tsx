@@ -1,8 +1,21 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Command as CommandPrimitive } from "cmdk";
-import { Bookmark, Eraser, FileText, Filter, Moon, Search, Sun } from "lucide-react";
+import {
+  Bookmark,
+  Eraser,
+  FileText,
+  Filter,
+  LogIn,
+  LogOut,
+  Moon,
+  Search,
+  Settings,
+  Sun,
+  UserPlus,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import {
   Command,
@@ -14,6 +27,7 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { Opportunity } from "@/data/opportunities";
 import { searchOpportunities } from "@/lib/api";
+import { useAuth } from "@/lib/auth-store";
 import { closingDate, HACKATHON_THEMES } from "@/lib/event-facets";
 import { deadlineStatus, filterOpportunities } from "@/lib/opportunities";
 import { useTheme } from "@/lib/theme";
@@ -59,6 +73,7 @@ export function CommandPalette() {
   const { open, setOpen, toggle } = useCommandPalette();
   const navigate = useNavigate();
   const { resolved, toggle: toggleTheme } = useTheme();
+  const auth = useAuth();
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -104,7 +119,40 @@ export function CommandPalette() {
   const matches = (label: string) => tokens.every((token) => label.toLowerCase().includes(token));
   const filters = QUICK_FILTERS.filter((item) => matches(item.label));
   const pages = PAGES.filter((page) => matches(page.label));
+  const accountActions =
+    auth.status === "guest"
+      ? [
+          {
+            id: "signin",
+            label: "Sign in",
+            icon: LogIn,
+            run: () => void navigate({ to: "/login" }),
+          },
+          {
+            id: "signup",
+            label: "Create account",
+            icon: UserPlus,
+            run: () => void navigate({ to: "/signup" }),
+          },
+        ]
+      : auth.status === "signed-in"
+        ? [
+            {
+              id: "account",
+              label: "Account settings",
+              icon: Settings,
+              run: () => void navigate({ to: "/settings", search: { tab: "account" } }),
+            },
+            {
+              id: "signout",
+              label: "Sign out",
+              icon: LogOut,
+              run: () => void auth.signOut().then(() => toast("Signed out")),
+            },
+          ]
+        : [];
   const actions = [
+    ...accountActions,
     {
       id: "theme",
       label: resolved === "night" ? "Switch to Day theme" : "Switch to Night theme",

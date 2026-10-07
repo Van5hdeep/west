@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
 
 import { SaveButton } from "@/components/west/SaveButton";
+import { StarButton } from "@/components/west/StarButton";
 import type { Opportunity } from "@/data/opportunities";
 
 import { CalendarButton } from "./CalendarButton";
@@ -47,7 +48,8 @@ export function EventRow({ event }: { event: Opportunity }) {
       <SourceStack event={event} className="hidden shrink-0 sm:flex" />
 
       <div className="relative z-10 ml-auto flex shrink-0 items-center gap-2">
-        <SaveButton id={event.id} size="icon" />
+        <SaveButton id={event.id} event={event} size="icon" />
+        <StarButton id={event.id} event={event} size="icon" />
         <CalendarButton event={event} />
       </div>
     </article>

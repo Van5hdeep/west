@@ -15,7 +15,8 @@ export function useExploreSearch() {
     (patch: Partial<ExploreSearch>, options?: { replace?: boolean }) => {
       void navigate({
         to: "/explore",
-        search: (prev) => compactExploreSearch(parseExploreSearch({ ...prev, ...patch })),
+        // Any change other than turning the page starts again from page 1.
+        search: (prev) => compactExploreSearch(parseExploreSearch({ ...prev, page: 1, ...patch })),
         replace: options?.replace ?? false,
       });
     },

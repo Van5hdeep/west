@@ -14,6 +14,8 @@ export type GlobeHandle = {
   setScale: (scale: number) => void;
   /** Jump to an absolute rotation in radians (used to match the poster frame). */
   setRotation: (radians: number) => void;
+  /** The values last set, so a new controller can start from where the previous one left off. */
+  getControls: () => { speed: number; glow: number; dim: number; offsetY: number; scale: number };
   /** Render one frame and return it as a data URL (used to produce the poster). */
   snapshot: (type?: string, quality?: number) => string | null;
 };
@@ -70,6 +72,16 @@ export const GlobeCanvas = forwardRef<GlobeHandle, GlobeCanvasProps>(function Gl
       setOffsetY: (v) => void (controls.current.offsetY = v),
       setScale: (v) => void (controls.current.scale = v),
       setRotation: (v) => void (controls.current.rotation = v),
+      getControls: () => {
+        const c = controls.current;
+        return {
+          speed: c.targetSpeed,
+          glow: c.glow,
+          dim: c.dim,
+          offsetY: c.offsetY,
+          scale: c.scale,
+        };
+      },
       snapshot: (type, quality) => snapshotRef.current(type, quality),
     }),
     [],

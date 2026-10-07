@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 import { SOON_FEATURES } from "./nav-config";
 
-/** Shared screen for anything that needs accounts or server storage. */
+/** Shared screen for features that are not built yet. */
 export function ComingSoon({ feature }: { feature: string }) {
   const known = SOON_FEATURES[feature];
   const title = known?.title ?? "This feature";
@@ -20,7 +20,7 @@ export function ComingSoon({ feature }: { feature: string }) {
         {title} is on its way
       </h1>
       <p className="mt-4 text-[15px] text-muted-foreground">
-        This needs accounts, which WEST doesn't have yet. Everything else works without signing in.
+        This isn't built yet. Everything else in WEST works today.
       </p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Button asChild size="lg">

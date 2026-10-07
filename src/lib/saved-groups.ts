@@ -2,11 +2,12 @@ import type { Opportunity } from "@/data/opportunities";
 import { closingDate, isExpired, todayIso } from "@/lib/event-facets";
 import { daysUntil } from "@/lib/opportunities";
 
-export type SavedGroupId = "week" | "month" | "later" | "undated";
+export type SavedGroupId = "starred" | "week" | "month" | "later" | "undated";
 
 export type SavedGroup = { id: SavedGroupId; label: string; items: Opportunity[] };
 
 const LABELS: Record<SavedGroupId, string> = {
+  starred: "Starred",
   week: "Closing this week",
   month: "Closing this month",
   later: "Later",
@@ -14,12 +15,19 @@ const LABELS: Record<SavedGroupId, string> = {
 };
 
 /**
- * Splits saved hackathons by how soon they close, each group soonest first. Anything already
+ * Splits saved hackathons by how soon they close, each group soonest first. Starred ones come
+ * first, in their own group. Anything already
  * past its closing day is left out (the index drops those; see `countClosed`).
  */
-export function groupSaved(items: Opportunity[], now = new Date()): SavedGroup[] {
+export function groupSaved(
+  items: Opportunity[],
+  now = new Date(),
+  starredIds: readonly string[] = [],
+): SavedGroup[] {
   const today = todayIso(now);
+  const starred = new Set(starredIds);
   const buckets: Record<SavedGroupId, Opportunity[]> = {
+    starred: [],
     week: [],
     month: [],
     later: [],
@@ -28,6 +36,11 @@ export function groupSaved(items: Opportunity[], now = new Date()): SavedGroup[]
 
   for (const item of items) {
     if (isExpired(item, today)) continue;
+    // Starred events are pinned in their own group instead of repeating in a date group.
+    if (starred.has(item.id)) {
+      buckets.starred.push(item);
+      continue;
+    }
     const closes = closingDate(item);
     if (!closes) {
       buckets.undated.push(item);

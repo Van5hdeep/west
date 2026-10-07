@@ -17,6 +17,7 @@ import {
   Radio,
   Settings,
   Sparkles,
+  Star,
   Timer,
   Users,
   type LucideIcon,
@@ -42,7 +43,7 @@ export type NavItem = {
   hash?: string;
   /** Feature slug for the coming-soon screen; the item shows a "Soon" badge. */
   soon?: string;
-  badge?: "saved";
+  badge?: "saved" | "starred";
 };
 
 export type NavGroup = {
@@ -132,6 +133,14 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Library",
     items: [
       { id: "saved", label: "Saved", icon: Bookmark, to: "/saved", badge: "saved" },
+      {
+        id: "starred",
+        label: "Starred",
+        icon: Star,
+        to: "/saved",
+        search: { show: "starred" },
+        badge: "starred",
+      },
       { id: "recent", label: "Recently viewed", icon: History, to: "/recent" },
     ],
   },
@@ -149,7 +158,6 @@ export const NAV_GROUPS: NavGroup[] = [
 
 /** Names shown on coming-soon screens and in the palette. */
 export const SOON_FEATURES: Record<string, { title: string; icon: LucideIcon }> = {
-  accounts: { title: "Accounts", icon: Users },
   notifications: { title: "Notifications", icon: CalendarClock },
   community: { title: "Community", icon: Users },
   conferences: { title: "Conferences", icon: Mic },
@@ -188,6 +196,10 @@ export function isNavItemActive(
 ): boolean {
   if (item.to === "/soon/$feature") return location.pathname === `/soon/${item.soon}`;
   if (location.pathname !== item.to) return false;
+  if (item.to === "/saved") {
+    // "Saved" and "Starred" are the same page; the `show` param says which one is lit.
+    return (item.search?.["show"] === "starred") === (location.search["show"] === "starred");
+  }
   if (item.to !== "/explore") return true;
 
   const hash = location.hash.replace(/^#/, "");

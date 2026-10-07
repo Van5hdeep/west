@@ -37,8 +37,8 @@ const PRINCIPLES = [
   },
   {
     icon: UserX,
-    title: "No account needed",
-    body: "Saved events and settings stay in your browser. There is nothing to sign up for.",
+    title: "Free account",
+    body: "Sign in with Google or email to use WEST. Your saved list, stars and settings follow you to every device.",
   },
   {
     icon: ShieldCheck,

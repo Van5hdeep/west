@@ -50,12 +50,14 @@ function Layer({ stars, y }: { stars: Star[]; y: MotionValue<string> }) {
 }
 
 type StarFieldProps = {
-  /** Hero scroll progress 0..1. Omit for a still field. */
+  /** Scroll progress 0..1 that drives the parallax. Omit for a still field. */
   progress?: MotionValue<number>;
+  /** Draw the two faint orbit ellipses around the hero globe. */
+  orbits?: boolean;
 };
 
-/** Two parallax layers (~250 stars) plus two faint orbit ellipses. */
-export function StarField({ progress }: StarFieldProps) {
+/** Two parallax layers (~250 stars), optionally with two faint orbit ellipses. */
+export function StarField({ progress, orbits = true }: StarFieldProps) {
   const far = useMemo(() => makeStars(170, 7, 1.1), []);
   const near = useMemo(() => makeStars(80, 21, 1.8), []);
   const still = useMotionValue(0);
@@ -67,33 +69,41 @@ export function StarField({ progress }: StarFieldProps) {
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <Layer stars={far} y={farY} />
       <Layer stars={near} y={nearY} />
-      <svg
-        className="absolute inset-0 size-full"
-        viewBox="0 0 1000 600"
-        preserveAspectRatio="xMidYMid slice"
-      >
-        <ellipse
-          cx="500"
-          cy="470"
-          rx="470"
-          ry="250"
-          fill="none"
-          stroke="white"
-          strokeOpacity="0.08"
-          strokeWidth="1"
-        />
-        <ellipse
-          cx="500"
-          cy="500"
-          rx="640"
-          ry="330"
-          fill="none"
-          stroke="white"
-          strokeOpacity="0.06"
-          strokeWidth="1"
-          transform="rotate(-6 500 500)"
-        />
-      </svg>
+      {orbits && <Orbits />}
     </div>
+  );
+}
+
+/** Two faint orbit ellipses that frame the hero globe. */
+export function Orbits() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 size-full"
+      viewBox="0 0 1000 600"
+      preserveAspectRatio="xMidYMid slice"
+    >
+      <ellipse
+        cx="500"
+        cy="470"
+        rx="470"
+        ry="250"
+        fill="none"
+        stroke="white"
+        strokeOpacity="0.08"
+        strokeWidth="1"
+      />
+      <ellipse
+        cx="500"
+        cy="500"
+        rx="640"
+        ry="330"
+        fill="none"
+        stroke="white"
+        strokeOpacity="0.06"
+        strokeWidth="1"
+        transform="rotate(-6 500 500)"
+      />
+    </svg>
   );
 }

@@ -1,5 +1,6 @@
 import { type Category, type Opportunity, type SortOption } from "@/data/opportunities";
 import { closingDate, isExpired, matchesLocationScope, todayIso } from "@/lib/event-facets";
+import { isNearby, type NearPoint } from "@/lib/geo";
 
 /* ---------------------------------------------------------------------------
  * Dates & deadlines
@@ -99,8 +100,10 @@ export type OpportunityQuery = {
   mode?: string[] | undefined;
   date?: string | undefined;
   rewards?: string | undefined;
-  /** "India", "Outside India", "Online". */
+  /** "Nearby", "India", "Outside India", "Online". */
   region?: string[] | undefined;
+  /** Where the person is; "Nearby" matches nothing without it. */
+  near?: NearPoint | undefined;
   /** "Free", "Paid". */
   fee?: string[] | undefined;
   /** Hackathon themes, e.g. "AI / ML". */
@@ -167,7 +170,12 @@ export function filterOpportunities(
     // Expired listings never show, even from a cached response.
     if (isExpired(o, today)) return false;
     if (query.q && !matchesText(o, query.q)) return false;
-    if (has(query.region) && !query.region!.some((scope) => matchesLocationScope(o, scope)))
+    if (
+      has(query.region) &&
+      !query.region!.some((scope) =>
+        scope === "Nearby" ? isNearby(o, query.near) : matchesLocationScope(o, scope),
+      )
+    )
       return false;
     if (has(query.fee) && !query.fee!.includes(o.fee ?? "Unknown")) return false;
     if (has(query.themes) && !query.themes!.some((theme) => (o.themes ?? []).includes(theme)))
