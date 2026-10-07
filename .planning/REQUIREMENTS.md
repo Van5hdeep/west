@@ -93,3 +93,74 @@ ambitious.
 
 ---
 *Requirements defined: 2026-10-04*
+
+---
+
+# Milestone 2 Requirements: Accounts & Sync (Supabase)
+
+**Defined:** 2026-10-06 · Research: `research/SUPABASE.md` · Setup: `SUPABASE-SETUP.md`
+Supersedes v2 item AUTH-01 above. Signing in stays optional; every feature keeps working as a guest.
+
+### Database (DB)
+
+- [x] **DB-01**: Supabase project (free, Mumbai) with `profiles`, `user_preferences`, `saved_events`, `recently_viewed`
+- [x] **DB-02**: Row Level Security: each row readable/writable only by its owner; anon has no access
+- [x] **DB-03**: Sign-up trigger creates the profile (with email) and default preferences; email changes propagate
+- [x] **DB-04**: Schema lives in `supabase/migrations/`; typed client in `src/integrations/supabase/`
+- [x] **DB-05**: App builds and runs unchanged when Supabase env vars are absent
+
+### Authentication (AUTH)
+
+- [x] **AUTH-01**: Continue with Google (PKCE), returning to the page the person started on
+- [x] **AUTH-02**: Email sign-up form with name, email and password; name stored in `profiles.display_name`, email in `profiles.email`
+- [x] **AUTH-03**: Email confirmation via `token_hash` link that works on any device
+- [x] **AUTH-04**: Email sign-in with friendly, non-enumerating errors and "resend confirmation"
+- [x] **AUTH-05**: Forgot password → email → set new password
+- [x] **AUTH-06**: Sign out (this device / everywhere); redirect targets restricted to same-site paths
+- [x] **AUTH-07**: Sidebar account menu (guest / signed-in / loading / disabled states) and palette actions
+- [x] **AUTH-08**: Auth stage (`/login`, `/signup`, recovery, callback/confirm) built from the landing page's globe, wordmark and glass, with state-driven animation (09-UI-SPEC), accessible and mobile-friendly
+
+### User data (DATA)
+
+- [x] **DATA-01**: Saved events sync to the account (with a small snapshot of title/url/closing date)
+- [x] **DATA-02**: Starred events: star toggle on cards, rows and detail; starring implies saved
+- [x] **DATA-03**: Saved page shows a pinned "Starred" group and an All / Starred filter; sidebar "Starred" item
+- [x] **DATA-04**: Preferences (density, text size, motion, landing animation, deadline alerts, Explore defaults) sync
+- [x] **DATA-05**: Theme and reminder offsets sync; theme stays flash-free on load
+- [x] **DATA-06**: Recently viewed (20) syncs
+- [x] **DATA-07**: Guest data merges into the account on first sign-in per device, nothing lost
+- [x] **DATA-08**: Sign-out removes synced lists from the device; location, notification log, onboarding and sidebar state stay device-only
+
+### Account & privacy (ACCT)
+
+- [x] **ACCT-01**: Settings → Account: profile (name editable, email read-only, provider)
+- [x] **ACCT-02**: Change email and password (email accounts)
+- [x] **ACCT-03**: Weekly digest opt-in stored (sending is a later milestone)
+- [x] **ACCT-04**: Delete account (typed confirmation) removes auth user and all rows
+- [x] **ACCT-05**: Privacy export includes account data
+- [x] **ACCT-06**: Privacy, About, FAQ and coming-soon copy describe optional accounts truthfully
+
+### Quality (QA, continued)
+
+- [x] **QA-06**: Unit tests for redirect safety, schemas, merge planner, local-format parsing
+- [ ] **QA-07**: RLS smoke test passes (`08-RLS-CHECK.sql`)
+- [ ] **QA-08**: Manual flow matrix (11-02) passes locally across two browsers
+
+### Milestone 2 out of scope
+
+| Feature | Reason |
+|---|---|
+| Sending email digests / push reminders | Needs a scheduled sender; separate milestone |
+| Magic-link, GitHub or other providers | Google + email cover the ask; easy to add later |
+| Offline write queue, Realtime | Focus refetch is enough for v1 |
+| Syncing location | Sensitive and per-device |
+| Storing hackathons in Supabase | They stay in D1 with the crawler |
+
+### Milestone 2 traceability
+
+| Requirement | Phase |
+|---|---|
+| DB-01..05 | Phase 8 |
+| AUTH-01..08 | Phase 9 |
+| DATA-01..08 | Phase 10 |
+| ACCT-01..06, QA-06..08 | Phase 11 |

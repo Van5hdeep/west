@@ -137,3 +137,73 @@ Plans:
 | 7. Polish, Accessibility & Performance | 2/2 | Complete | 2026-10-04 |
 
 Execution order: 1 → 2 → 3 and 1 → 4 → 5 → 6 can run as two tracks; 7 last.
+
+---
+
+# Milestone 2: Accounts & Sync (Supabase)
+
+**Started:** 2026-10-06 · Requirements: `REQUIREMENTS.md` (Milestone 2) · Research: `research/SUPABASE.md`
+· **User setup first:** `SUPABASE-SETUP.md`
+
+Optional accounts (Google or email + password) that sync saved and starred hackathons,
+settings, theme and recently viewed across devices. Hackathon data stays in D1.
+
+- [x] **Phase 8: Supabase Foundation** - Client, env, schema + RLS migration, types
+- [x] **Phase 9: Authentication** - Google + email (name/email/password), confirm/reset flows, animated auth stage, account menu
+- [x] **Phase 10: User Data Sync** - Saved + starred, preferences, theme, recent; guest merge
+- [x] **Phase 11: Account, Privacy & Verification** - Account settings, export/delete, copy, end-to-end checks
+
+### Phase 8: Supabase Foundation
+**Goal**: Supabase is wired in and the schema exists, with zero visible change.
+**Depends on**: User completes SUPABASE-SETUP Parts 1–4
+**Requirements**: DB-01..DB-05
+**Success Criteria**:
+  1. Build passes with and without `.env`; without it the app is exactly today's
+  2. Four tables with RLS exist in Supabase and in `supabase/migrations/`
+**Plans**: 1 plan
+- [x] 08-01: Dependencies, env, client factory, types, migration file
+
+### Phase 9: Authentication
+**Goal**: People can create an account with Google or email, confirm, sign in, reset and sign out.
+**Depends on**: Phase 8; SUPABASE-SETUP Parts D, E (F for real email delivery)
+**Requirements**: AUTH-01..AUTH-08
+**Success Criteria**:
+  1. Google and email sign-ups each create one `profiles` row with the email
+  2. A confirmation link opened on another device signs the person in
+  3. Off-site redirect attempts end on /explore
+**Specs**: `09-CONTEXT.md` (auth), `09-UI-SPEC.md` (auth stage design + motion)
+**Plans**: 3 plans
+- [x] 09-01: AuthProvider, redirect safety, error map, form schemas
+- [x] 09-02: Auth stage + /login, /signup, /forgot-password, /reset-password, /auth/callback, /auth/confirm
+- [x] 09-03: Landing nav Sign in, sidebar AccountMenu, command palette actions
+
+### Phase 10: User Data Sync
+**Goal**: Signed-in people see the same saved/starred list and settings on every device.
+**Depends on**: Phase 9
+**Requirements**: DATA-01..DATA-08
+**Success Criteria**:
+  1. Change on device A appears on device B after focus/reload
+  2. Guest data merges on first sign-in; nothing lost
+  3. Guests notice no change except the new Star button
+**Spec**: `10-STORAGE-SPEC.md`
+**Plans**: 2 plans
+- [x] 10-01: Saved + starred (store backend switch, merge planner, Star UI, Saved page, sidebar)
+- [x] 10-02: Preferences, theme, reminder offsets, recently viewed
+
+### Phase 11: Account, Privacy & Verification
+**Goal**: People can manage, export and delete their account; copy is truthful; everything verified.
+**Depends on**: Phases 9, 10
+**Requirements**: ACCT-01..ACCT-06, QA-06..QA-08
+**Plans**: 2 plans
+- [x] 11-01: Account tab, privacy export, delete account, copy updates
+- [x] 11-02: Automated + RLS + manual flow matrix (local only)
+
+| Phase | Plans | Status |
+|---|---|---|
+| 8. Supabase Foundation | 1/1 | Built 2026-10-07 |
+| 9. Authentication | 3/3 | Built 2026-10-07 (live sign-in unverified) |
+| 10. User Data Sync | 2/2 | Built 2026-10-07 (live sync unverified) |
+| 11. Account, Privacy & Verification | 2/2 | Built 2026-10-07; manual flows pending, see 11-VERIFICATION.md |
+
+Execution order: 08-01 → 09-01 → 09-02 → 09-03 → 10-01 → 10-02 → 11-01 → 11-02, one commit each.
+Trigger: the user says **"execute latest"**.

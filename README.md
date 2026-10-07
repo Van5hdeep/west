@@ -1,18 +1,11 @@
-# Welcome to your Lovable project
+# WEST
 
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+WEST (Web Event Scraping Tool) is a hackathon discovery index: a crawler keeps open hackathons from many
+sources in Cloudflare D1, and a TanStack Start app lists, filters and saves them.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
 git clone <this-repository-url>
@@ -35,7 +28,7 @@ Reskilll, and AngelHack. The intake pipeline rejects listings whose registration
 passed; sources with explicit listing status are further restricted to open registration.
 
 Results are durable only when the app and the crawler are both bound to the same Cloudflare D1 database.
-The dedicated crawler Worker is intentionally separate from the Lovable/Nitro app output, so its Cloudflare
+The dedicated crawler Worker is intentionally separate from the Nitro app output, so its Cloudflare
 Cron Trigger can run independently every six hours.
 
 1. Authenticate Wrangler with the Cloudflare account that will host the crawler, then create a database:
@@ -109,3 +102,9 @@ crawl summary. To act on them, edit `discovery/curated.ts`:
 - `BLOCKED_DOMAINS`: never consider this site
 
 Set `WEST_DEBUG=1` when running `npm run crawl:dry` to log how every page was classified.
+
+## Accounts and user data
+
+Optional sign-in (Google or email) is backed by Supabase. Copy `.env.example` to `.env.local` and fill in the
+two public values; without them the app runs as a guest-only app. `migrations/` is Cloudflare D1 (events);
+`supabase/migrations/` is Supabase (accounts and user data). Setup: `.planning/SUPABASE-SETUP.md`.

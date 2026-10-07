@@ -5,16 +5,24 @@
 See: .planning/PROJECT.md (updated 2026-10-04)
 
 **Core value:** Every open hackathon that matters, ordered by when it closes, in an interface that feels ambitious.
-**Current focus:** All 7 phases implemented 2026-10-04; open items listed in `phases/07-polish/07-UI-REVIEW.md`
+**Current focus:** Milestone 2 — Accounts & Sync (Supabase), planned 2026-10-06. Milestone 1 (redesign) implemented; open items in `phases/07-polish/07-UI-REVIEW.md`
 
 ## Current Position
 
-Phase: 7 of 7
-Plan: 17 of 17
-Status: Implemented; awaiting human verification of the open items
-Last activity: 2026-10-04 — Phase 7 audit and review written
+Milestone: 2 — Accounts & Sync
+Phase: 11 of 11 (built)
+Status: Executed 2026-10-07, uncommitted. Automated checks green; real sign-in, sync and RLS flows still need the user (see phases/11-account-privacy/11-VERIFICATION.md)
+Last activity: 2026-10-07 — phases 8-11 implemented
 
-Progress: [██████████] 100%
+Progress: [██████████] 100% built; manual verification pending
+
+### Milestone 2 open questions (plans assume the default in bold; user did not object on 2026-10-07)
+
+1. **Guest mode stays** — signing in is optional, never required. (Alternative: require sign-in for Saved.)
+2. **Email form = name + email + password** (user-confirmed 2026-10-07) with confirmation and reset.
+3. **Starred = a flag on saved events** (pinned group on Saved). (Alternative: a separate list independent of Saved.)
+4. **Reminders cover all saved events**, not only starred ones.
+5. ~~Production origin / email domain~~ — not needed: the project runs only on the local dev server (decided 2026-10-06). Supabase Site URL is `http://localhost:5173`; email uses Supabase's built-in mailer.
 
 ## Accumulated Context
 
@@ -43,11 +51,11 @@ See PROJECT.md Key Decisions. Inputs from the user (2026-10-04):
 
 ### Blockers/Concerns
 
-- New npm dependencies must be committed to both `package-lock.json` and `bun.lock` for Lovable.
+- Lovable was removed 2026-10-06 (config, reporter, bun files). The project is not deployed anywhere; everything runs on the local dev server.
 - The Earth texture must be public domain (NASA Visible Earth / Natural Earth) and ≤ 400 KB.
 
 ## Session Continuity
 
-Last session: 2026-10-04
-Stopped at: Milestone implemented, committed locally on main (not pushed)
-Resume file: .planning/phases/07-polish/07-UI-REVIEW.md
+Last session: 2026-10-07
+Stopped at: Milestone 2 executed, not committed
+Resume file: .planning/phases/11-account-privacy/11-VERIFICATION.md
